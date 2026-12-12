@@ -7,7 +7,8 @@
     const source = data.textContent.trim() ? JSON.parse(data.textContent) : await loadStory(data.dataset.src);
     const story = Cartoon.compile(source);
     const audio = Cartoon.audio(story.audio);
-    const draw = Cartoon.renderer(document.querySelector('canvas'));
+    const canvas = document.querySelector('canvas');
+    const draw = Cartoon.renderer(canvas);
     const intro = get('intro');
     const caption = get('caption');
     const advance = get('continue');
@@ -23,6 +24,7 @@
     let lastStamp = null;
     let lastCaption = null;
     let muted = false;
+    let interaction = null;
     get('title').textContent = story.title;
     document.title = story.title + ' · Cartoon Engine';
     progress.max = story.duration;
@@ -30,6 +32,7 @@
     function paint() {
       const gate = mode === 'waiting' ? cursor - 1 : story.cues.findIndex((cue,index) => index >= cursor && cue.action === 'waitForTap' && cue.at === time);
       const scene = Cartoon.evaluate(story,time,gate >= 0 ? gate : story.cues.length);
+      interaction?.apply(scene);
       draw(scene,time);
       if (lastCaption !== scene.caption) {
         caption.textContent = scene.caption?.text ?? '';
@@ -40,6 +43,7 @@
     }
     function controls(next) {
       mode = next;
+      interaction?.setActive(mode === 'playing');
       intro.hidden = mode !== 'ready' && mode !== 'ended';
       advance.hidden = mode !== 'waiting';
       play.disabled = ['ready','waiting','ended'].includes(mode);
@@ -53,6 +57,7 @@
       frame = null;
       lastStamp = null;
       audio.stop();
+      interaction?.clearInput();
       controls(next);
     }
     function step(stamp) {
@@ -62,6 +67,14 @@
       const next = Math.min(time + elapsed,story.duration);
       while (cursor < story.cues.length && story.cues[cursor].at <= next) {
         const cue = story.cues[cursor++];
+        if (cue.action === 'custom') {
+          const start = Cartoon.scenes.get(cue.id).interact;
+          if (start && next < cue.at + cue.duration) {
+            interaction?.dispose();
+            interaction = start(canvas, cue);
+            interaction.end = cue.at + cue.duration;
+          }
+        }
         if (cue.action === 'waitForTap') {
           time = cue.at;
           halt('waiting');
@@ -71,6 +84,8 @@
         if (cue.action === 'sound') audio.play(cue.id);
         if (cue.action === 'dialogue' && cue.speak) audio.speak(cue.text);
       }
+      if (interaction && next >= interaction.end) resetInteraction();
+      interaction?.update(Math.min(elapsed, .05));
       time = next;
       paint();
       if (time >= story.duration) halt('ended');
@@ -84,10 +99,15 @@
     }
     function begin() {
       halt('ready');
+      resetInteraction();
       time = 0;
       cursor = 0;
       paint();
       resume();
+    }
+    function resetInteraction() {
+      interaction?.dispose();
+      interaction = null;
     }
     get('start').addEventListener('click',begin);
     restart.addEventListener('click',begin);

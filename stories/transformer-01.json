@@ -29,13 +29,13 @@
       ]}
     ]},
     {"action": "wait", "duration": 1.6},
-    {"action": "spawn", "character": {"id": "f", "type": "monster", "x": 1450, "y": 578, "scale": 1.55, "color": "#62637d", "eyeColor": "#ffa56a", "heads": 2, "direction": -1, "zIndex": 3}},
+    {"action": "spawn", "character": {"id": "f", "type": "pillarMonster", "x": 1450, "y": 578, "scale": 1.55, "color": "#62637d", "eyeColor": "#ffa56a", "heads": 2, "direction": -1, "zIndex": 3}},
     {"action": "parallel", "actions": [
       {"action": "move", "target": "f", "duration": 6, "to": {"x": 997}},
       {"action": "animate", "target": "f", "animation": "walk", "duration": 6},
       {"action": "camera", "duration": 4, "follow": "f", "to": {"zoom": 1.12}},
       {"action": "repeat", "count": 6, "actions": [
-        {"action": "sound", "id": "step"},
+        {"action": "sound", "id": "mechanism"},
         {"action": "parallel", "actions": [
           {"action": "camera", "duration": 0.34, "shake": 6},
           {"action": "effect", "id": "dust", "x": 1090, "y": 577, "duration": 0.65, "size": 65}
@@ -77,96 +77,79 @@
       {"action": "camera", "duration": 1.8, "to": {"x": 888, "y": 405, "zoom": 1.12}}
     ]},
     {"action": "parallel", "actions": [
-      {"action": "animate", "target": "f", "animation": "attack", "duration": 1.8},
+      {"action": "animate", "target": "f", "animation": "tongueLash", "duration": 1.8},
       {"action": "animate", "target": "hero", "animation": "defend", "duration": 1.8},
-      {"action": "move", "target": "f", "duration": 0.89, "to": {"x": 1040}},
       {"action": "sequence", "actions": [
-        {"action": "wait", "duration": 0.72},
+        {"action": "wait", "duration": 0.83},
         {"action": "parallel", "actions": [
           {"action": "sound", "id": "hit"},
-          {"action": "effect", "id": "sparks", "x": 892, "y": 438, "duration": 0.65, "intensity": 1.6},
-          {"action": "effect", "id": "flash", "x": 892, "y": 438, "duration": 0.32},
-          {"action": "camera", "duration": 0.46, "shake": 9}
+          {"action": "effect", "id": "shockwave", "x": 825, "y": 323, "duration": 0.55, "size": 65, "color": "#f67bb3"},
+          {"action": "move", "target": "hero", "duration": 0.62, "to": {"x": 701}}
         ]}
       ]}
     ]},
     {"action": "parallel", "actions": [
-      {"action": "move", "target": "hero", "duration": 1.4, "to": {"x": 674}},
-      {"action": "animate", "target": "hero", "animation": "dodge", "duration": 1.4},
-      {"action": "move", "target": "f", "duration": 1.4, "to": {"x": 1080}},
-      {"action": "animate", "target": "f", "animation": "stop", "duration": 1.4}
+      {"action": "animate", "target": "hero", "animation": "look", "duration": 1.65},
+      {"action": "animate", "target": "f", "animation": "look", "duration": 1.65},
+      {"action": "dialogue", "text": "Удар язиком! Але Трансформер цілий.", "duration": 1.65}
     ]},
     {"action": "parallel", "actions": [
+      {"action": "move", "target": "hero", "duration": 1.9, "to": {"x": 768}},
       {"action": "animate", "target": "hero", "animation": "jump", "duration": 1.9},
-      {"action": "move", "target": "hero", "duration": 1.9, "to": {"x": 786}},
-      {"action": "animate", "target": "f", "animation": "defend", "duration": 1.9},
-      {"action": "sequence", "actions": [
-        {"action": "wait", "duration": 0.94},
-        {"action": "parallel", "actions": [
-          {"action": "effect", "id": "trail", "x": 805, "y": 349, "duration": 0.75, "color": "#78e6ff"},
-          {"action": "sound", "id": "energy"}
-        ]}
-      ]}
+      {"action": "animate", "target": "f", "animation": "look", "duration": 1.9}
     ]},
     {"action": "parallel", "actions": [
-      {"action": "animate", "target": "hero", "animation": "attack", "duration": 1.55},
-      {"action": "animate", "target": "f", "animation": "defend", "duration": 1.55},
+      {"action": "animate", "target": "f", "animation": "tongueLash", "duration": 1.6},
+      {"action": "animate", "target": "hero", "animation": "defend", "duration": 1.6},
       {"action": "sequence", "actions": [
-        {"action": "wait", "duration": 0.58},
+        {"action": "wait", "duration": 0.73},
         {"action": "parallel", "actions": [
           {"action": "sound", "id": "hit"},
-          {"action": "effect", "id": "sparks", "x": 910, "y": 430, "duration": 0.65, "intensity": 1.6},
-          {"action": "effect", "id": "flash", "x": 910, "y": 430, "duration": 0.32},
-          {"action": "camera", "duration": 0.46, "shake": 9}
+          {"action": "effect", "id": "shockwave", "x": 828, "y": 322, "duration": 0.55, "size": 65, "color": "#f67bb3"},
+          {"action": "move", "target": "hero", "duration": 0.6, "to": {"x": 722}}
         ]}
       ]}
     ]},
     {"action": "parallel", "actions": [
-      {"action": "move", "target": "hero", "duration": 1.8, "to": {"x": 630}},
-      {"action": "animate", "target": "hero", "animation": "dodge", "duration": 1.8},
-      {"action": "move", "target": "f", "duration": 1.8, "to": {"x": 1080}},
-      {"action": "animate", "target": "f", "animation": "dodge", "duration": 1.8},
-      {"action": "camera", "duration": 1.8, "reset": true},
-      {"action": "effect", "id": "dust", "x": 930, "y": 576, "duration": 1.25, "size": 169}
+      {"action": "move", "target": "hero", "duration": 1.7, "to": {"x": 767}},
+      {"action": "animate", "target": "hero", "animation": "run", "duration": 1.7},
+      {"action": "animate", "target": "f", "animation": "look", "duration": 1.7}
     ]},
     {"action": "parallel", "actions": [
-      {"action": "move", "target": "hero", "duration": 2.0, "to": {"x": 754}},
-      {"action": "animate", "target": "hero", "animation": "run", "duration": 2.0},
-      {"action": "move", "target": "f", "duration": 2.0, "to": {"x": 1000}},
-      {"action": "animate", "target": "f", "animation": "run", "duration": 2.0}
+      {"action": "animate", "target": "hero", "animation": "attack", "duration": 1.5},
+      {"action": "animate", "target": "f", "animation": "dodge", "duration": 1.5},
+      {"action": "move", "target": "f", "duration": 1.5, "to": {"x": 1030}}
     ]},
     {"action": "parallel", "actions": [
-      {"action": "animate", "target": "hero", "animation": "attack", "duration": 2.4},
-      {"action": "animate", "target": "f", "animation": "attack", "duration": 2.4},
+      {"action": "move", "target": "f", "duration": 1.48, "to": {"x": 952}},
+      {"action": "animate", "target": "f", "animation": "walk", "duration": 1.48},
+      {"action": "animate", "target": "hero", "animation": "look", "duration": 1.48}
+    ]},
+    {"action": "parallel", "actions": [
+      {"action": "animate", "target": "f", "animation": "bite", "duration": 2},
+      {"action": "animate", "target": "hero", "animation": "defend", "duration": 0.98},
       {"action": "sequence", "actions": [
-        {"action": "wait", "duration": 0.93},
+        {"action": "wait", "duration": 0.98},
         {"action": "parallel", "actions": [
-          {"action": "parallel", "actions": [
-            {"action": "sound", "id": "hit"},
-            {"action": "effect", "id": "sparks", "x": 877, "y": 433, "duration": 0.65, "intensity": 1.6},
-            {"action": "effect", "id": "flash", "x": 877, "y": 433, "duration": 0.32},
-            {"action": "camera", "duration": 0.46, "shake": 9}
-          ]},
-          {"action": "effect", "id": "shockwave", "x": 877, "y": 433, "duration": 1.43, "size": 325, "color": "#85eaff"},
-          {"action": "effect", "id": "energy", "x": 877, "y": 433, "duration": 1.37, "color": "#8fedff"},
-          {"action": "sound", "id": "energy"}
+          {"action": "sound", "id": "hit"},
+          {"action": "effect", "id": "sparks", "x": 813, "y": 347, "duration": 0.8, "intensity": 1.65},
+          {"action": "effect", "id": "flash", "x": 813, "y": 347, "duration": 0.33},
+          {"action": "effect", "id": "smoke", "x": 770, "y": 442, "duration": 1.35, "size": 100},
+          {"action": "camera", "duration": 0.6, "shake": 10},
+          {"action": "animate", "target": "hero", "animation": "breakApart", "duration": 1.12, "after": "broken"},
+          {"action": "move", "target": "hero", "duration": 1.12, "to": {"x": 655, "y": 586, "rotation": -1.26}}
         ]}
       ]}
     ]},
     {"action": "parallel", "actions": [
-      {"action": "move", "target": "hero", "duration": 1.35, "to": {"x": 650, "y": 590, "rotation": -1.32}, "easing": "out"},
-      {"action": "animate", "target": "f", "animation": "stop", "duration": 1.35},
-      {"action": "camera", "duration": 1.35, "reset": true},
-      {"action": "sequence", "actions": [
-        {"action": "wait", "duration": 0.75},
-        {"action": "parallel", "actions": [
-          {"action": "sound", "id": "step"},
-          {"action": "effect", "id": "dust", "x": 570, "y": 585, "duration": 0.6, "size": 105}
-        ]}
-      ]}
+      {"action": "animate", "target": "hero", "animation": "broken", "duration": 1.4, "after": "broken"},
+      {"action": "animate", "target": "f", "animation": "stop", "duration": 1.4},
+      {"action": "move", "target": "f", "duration": 1.4, "to": {"x": 1010}},
+      {"action": "camera", "duration": 1.4, "reset": true},
+      {"action": "dialogue", "text": "Від укусу броня Трансформера розсипалася.", "duration": 1.4}
     ]},
     {"action": "parallel", "actions": [
-      {"action": "animate", "target": "hero", "animation": "wait", "duration": 4},
+      {"action": "animate", "target": "hero", "animation": "broken", "duration": 4, "after": "broken"},
       {"action": "sequence", "actions": [
         {"action": "parallel", "actions": [
           {"action": "animate", "target": "f", "animation": "celebrate", "duration": 1.25},

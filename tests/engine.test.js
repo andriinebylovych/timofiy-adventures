@@ -187,3 +187,23 @@ test('all demo frames render finite Canvas coordinates and background traffic mo
     'assets/audio/f-wins-uk.wav'
   ]);
 });
+
+test('F has a pillar body and only the bite damages the transformer', () => {
+  const story = engine.compile(load('transformer-01'));
+  const at = (id, time) => engine.evaluate(story,time).actors.find(actor => actor.id === id);
+  const lashes = story.cues.filter(cue => cue.animation === 'tongueLash');
+  assert.equal(lashes.length,2);
+  for (const lash of lashes) {
+    const peak = lash.at + lash.duration / 2;
+    assert.equal(at('f',peak).type,'pillarMonster');
+    assert.ok(at('f',peak).pose.tongue > .9);
+    assert.equal(at('hero',peak).pose.damage ?? 0,0);
+  }
+  const bite = story.cues.find(cue => cue.animation === 'bite');
+  const damage = story.cues.filter(cue => cue.animation === 'breakApart');
+  assert.equal(damage.length,1);
+  assert.ok(damage[0].at > bite.at && damage[0].at < bite.at + bite.duration);
+  assert.equal(at('hero',damage[0].at - .01).pose.damage ?? 0,0);
+  assert.ok(at('hero',damage[0].at + .5).pose.damage > 0);
+  assert.equal(at('hero',story.duration).pose.damage,1);
+});

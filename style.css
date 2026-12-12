@@ -21,3 +21,27 @@ main:fullscreen { width: min(100vw, calc((100dvh - 96px) * 16 / 9)); margin: aut
 #volume { width: min(18vw, 85px); accent-color: #ffd382; }
 .brand { margin-right: auto; }
 button { min-height: 40px; min-width: 44px; }
+
+.flight-input, .flight-controls { touch-action: none; }
+.flight-controls {
+  position: absolute;
+  left: 2.5%;
+  bottom: 5%;
+  display: grid;
+  gap: 1.2cqw;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.flight-controls button {
+  width: clamp(56px, 9cqw, 102px);
+  height: clamp(52px, 8cqw, 90px);
+  border: 2px solid #fff0bf;
+  border-radius: 25%;
+  padding: 0;
+  color: #172640;
+  background: #ffd483;
+  box-shadow: 0 4px #382744;
+  font-size: clamp(1.8rem, 5cqw, 3.5rem);
+  line-height: 1;
+}
+.flight-controls button:active { background: #fff3c5; transform: translateY(2px); }

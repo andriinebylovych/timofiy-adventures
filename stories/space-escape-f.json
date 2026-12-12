@@ -1,0 +1,203 @@
+{
+  "version": 1,
+  "id": "space-escape-f",
+  "title": "Космічна втеча від Ф",
+  "background": "starflight",
+  "characters": [
+    {"id": "rocket", "type": "rocket", "x": 352, "y": 346, "scale": 1.65, "rotation": -0.08, "state": "rocketFlight", "zIndex": 3},
+    {"id": "mira", "type": "astronaut", "color": "#85efda", "visible": false, "scale": 1.04},
+    {"id": "lev", "type": "astronaut", "color": "#ffc977", "visible": false, "scale": 0.98}
+  ],
+  "timeline": [
+    {"action": "parallel", "actions": [
+      {"action": "move", "target": "rocket", "duration": 4, "to": {"x": 865, "y": 376, "rotation": 0.18}},
+      {"action": "sequence", "actions": [
+        {"action": "wait", "duration": 0.7},
+        {"action": "dialogue", "text": "Міро, бачу фіолетову планету!", "duration": 2.8}
+      ]}
+    ]},
+    {"action": "parallel", "actions": [
+      {"action": "custom", "id": "spaceFade", "duration": 1.2},
+      {"action": "sequence", "actions": [
+        {"action": "wait", "duration": 0.6},
+        {"action": "background", "id": "violetPlanet"},
+        {"action": "set", "target": "rocket", "values": {"x": 200, "y": 210, "scale": 1.32, "rotation": 0.23}}
+      ]}
+    ]},
+    {"action": "parallel", "actions": [
+      {"action": "move", "target": "rocket", "duration": 2.7, "to": {"x": 375, "y": 527, "rotation": 0}},
+      {"action": "animate", "target": "rocket", "animation": "rocketLand", "duration": 2.7, "after": "idle"},
+      {"action": "dialogue", "text": "Готуємося до посадки!", "duration": 2.3}
+    ]},
+    {"action": "parallel", "actions": [
+      {"action": "sound", "id": "mechanism"},
+      {"action": "animate", "target": "rocket", "animation": "rocketDeploy", "duration": 1.6, "after": "rocketStand"},
+      {"action": "move", "target": "rocket", "duration": 1.6, "to": {"y": 557}}
+    ]},
+    {"action": "parallel", "actions": [
+      {"action": "move", "target": "rocket", "duration": 2.8, "to": {"x": 560}},
+      {"action": "animate", "target": "rocket", "animation": "rocketWalk", "duration": 2.8, "after": "rocketStand"},
+      {"action": "sound", "id": "step"}
+    ]},
+    {"action": "set", "target": "mira", "values": {"x": 515, "y": 545, "zIndex": 4, "visible": true, "opacity": 0}},
+    {"action": "set", "target": "lev", "values": {"x": 502, "y": 560, "zIndex": 4, "visible": true, "opacity": 0}},
+    {"action": "parallel", "actions": [
+      {"action": "animate", "target": "rocket", "animation": "rocketBoard", "duration": 4.7, "after": "rocketBoard"},
+      {"action": "sequence", "actions": [
+        {"action": "wait", "duration": 0.35},
+        {"action": "parallel", "actions": [
+          {"action": "sequence", "actions": [
+            {"action": "move", "target": "mira", "duration": 0.45, "to": {"opacity": 1}},
+            {"action": "move", "target": "mira", "duration": 1.7500000000000002, "to": {"x": 753, "y": 559}}
+          ]},
+          {"action": "animate", "target": "mira", "animation": "walk", "duration": 2.2, "after": "idle"}
+        ]}
+      ]},
+      {"action": "sequence", "actions": [
+        {"action": "wait", "duration": 0.8},
+        {"action": "parallel", "actions": [
+          {"action": "sequence", "actions": [
+            {"action": "move", "target": "lev", "duration": 0.45, "to": {"opacity": 1}},
+            {"action": "move", "target": "lev", "duration": 1.95, "to": {"x": 685, "y": 582}}
+          ]},
+          {"action": "animate", "target": "lev", "animation": "walk", "duration": 2.4, "after": "idle"}
+        ]}
+      ]},
+      {"action": "sequence", "actions": [
+        {"action": "wait", "duration": 2.6},
+        {"action": "dialogue", "text": "Дивись, камінці блищать!", "duration": 2}
+      ]}
+    ]},
+    {"action": "spawn", "character": {"id": "f", "type": "pillarMonster", "x": 1435, "y": 535, "scale": 1.34, "color": "#62637d", "eyeColor": "#ffa56a", "heads": 2, "direction": -1, "zIndex": 3}},
+    {"action": "parallel", "actions": [
+      {"action": "move", "target": "f", "duration": 2.5, "to": {"x": 1025, "y": 548}},
+      {"action": "animate", "target": "f", "animation": "walk", "duration": 2.5, "after": "idle"},
+      {"action": "sequence", "actions": [
+        {"action": "wait", "duration": 1.1},
+        {"action": "sound", "id": "mechanism"},
+        {"action": "animate", "target": "f", "animation": "talk", "duration": 1.4, "after": "idle"}
+      ]}
+    ]},
+    {"action": "parallel", "actions": [
+      {"action": "dialogue", "text": "Двоголова Ф! До ракети!", "duration": 2.2},
+      {"action": "sequence", "actions": [
+        {"action": "set", "target": "mira", "values": {"direction": -1}},
+        {"action": "parallel", "actions": [
+          {"action": "move", "target": "mira", "duration": 2.7, "to": {"x": 512, "y": 544}},
+          {"action": "animate", "target": "mira", "animation": "run", "duration": 2.7, "after": "idle"},
+          {"action": "sequence", "actions": [
+            {"action": "wait", "duration": 2.43},
+            {"action": "move", "target": "mira", "duration": 0.27, "to": {"opacity": 0}}
+          ]}
+        ]},
+        {"action": "set", "target": "mira", "values": {"visible": false}}
+      ]},
+      {"action": "sequence", "actions": [
+        {"action": "set", "target": "lev", "values": {"direction": -1}},
+        {"action": "parallel", "actions": [
+          {"action": "move", "target": "lev", "duration": 2.25, "to": {"x": 512, "y": 563}},
+          {"action": "animate", "target": "lev", "animation": "run", "duration": 2.25, "after": "idle"},
+          {"action": "sequence", "actions": [
+            {"action": "wait", "duration": 1.98},
+            {"action": "move", "target": "lev", "duration": 0.27, "to": {"opacity": 0}}
+          ]}
+        ]},
+        {"action": "set", "target": "lev", "values": {"visible": false}}
+      ]},
+      {"action": "move", "target": "f", "duration": 2.7, "to": {"x": 738}},
+      {"action": "animate", "target": "f", "animation": "walk", "duration": 2.7, "after": "idle"}
+    ]},
+    {"action": "animate", "target": "rocket", "animation": "rocketStand", "duration": 0.35, "after": "rocketStand"},
+    {"action": "set", "target": "rocket", "values": {"direction": -1}},
+    {"action": "parallel", "actions": [
+      {"action": "move", "target": "rocket", "duration": 2.25, "to": {"x": 265}},
+      {"action": "animate", "target": "rocket", "animation": "rocketWalk", "duration": 2.25, "after": "rocketStand"},
+      {"action": "move", "target": "f", "duration": 2.25, "to": {"x": 538}},
+      {"action": "animate", "target": "f", "animation": "walk", "duration": 2.25, "after": "walk"}
+    ]},
+    {"action": "parallel", "actions": [
+      {"action": "sound", "id": "engine"},
+      {"action": "animate", "target": "rocket", "animation": "rocketStow", "duration": 1, "after": "rocketFlight"},
+      {"action": "move", "target": "rocket", "duration": 2.7, "to": {"x": 80, "y": 106, "rotation": 0.73}},
+      {"action": "sequence", "actions": [
+        {"action": "wait", "duration": 0.65},
+        {"action": "parallel", "actions": [
+          {"action": "move", "target": "f", "duration": 2.05, "to": {"x": 340, "y": 191, "rotation": -0.19}},
+          {"action": "animate", "target": "f", "animation": "look", "duration": 2.05, "after": "idle"}
+        ]}
+      ]}
+    ]},
+    {"action": "parallel", "actions": [
+      {"action": "custom", "id": "spaceFade", "duration": 1.2},
+      {"action": "sequence", "actions": [
+        {"action": "wait", "duration": 0.6},
+        {"action": "background", "id": "starflight"},
+        {"action": "set", "target": "rocket", "values": {"x": 515, "y": 355, "scale": 1.23, "rotation": 0, "direction": 1}},
+        {"action": "set", "target": "f", "values": {"x": 135, "y": 480, "scale": 0.88, "rotation": 0.24, "direction": 1}}
+      ]}
+    ]},
+    {"action": "parallel", "actions": [
+      {"action": "move", "target": "rocket", "duration": 1.7, "to": {"x": 490, "y": 360}},
+      {"action": "move", "target": "f", "duration": 1.7, "to": {"x": 203, "y": 472, "rotation": 0.28}},
+      {"action": "dialogue", "text": "Ф летить за нами! Керуй ракетою!", "duration": 1.7}
+    ]},
+    {"action": "parallel", "actions": [
+      {"action": "custom", "id": "spaceChase", "duration": 28, "rocket": "rocket", "pursuer": "f"},
+      {"action": "sequence", "actions": [
+        {"action": "dialogue", "text": "Тримай ↑ або ↓, щоб облетіти астероїди!", "duration": 3.6},
+        {"action": "wait", "duration": 19.4},
+        {"action": "move", "target": "f", "duration": 5, "to": {"x": -74, "y": 436, "scale": 0.55, "opacity": 0}}
+      ]},
+      {"action": "animate", "target": "f", "animation": "look", "duration": 28, "after": "idle"}
+    ]},
+    {"action": "parallel", "actions": [
+      {"action": "move", "target": "rocket", "duration": 4.2, "to": {"x": 992, "y": 252, "rotation": -0.14}},
+      {"action": "dialogue", "text": "Ура! Ми відірвалися від Ф. Летимо додому!", "duration": 3.8},
+      {"action": "custom", "id": "earthAhead", "duration": 4.2}
+    ]},
+    {"action": "parallel", "actions": [
+      {"action": "custom", "id": "spaceFade", "duration": 1.2},
+      {"action": "sequence", "actions": [
+        {"action": "wait", "duration": 0.6},
+        {"action": "background", "id": "earthHome"},
+        {"action": "set", "target": "rocket", "values": {"x": 805, "y": 254, "scale": 1.26, "rotation": -0.22, "direction": -1}}
+      ]}
+    ]},
+    {"action": "parallel", "actions": [
+      {"action": "move", "target": "rocket", "duration": 2.5, "to": {"x": 675, "y": 555, "rotation": 0}},
+      {"action": "sequence", "actions": [
+        {"action": "animate", "target": "rocket", "animation": "rocketLand", "duration": 1.15, "after": "idle"},
+        {"action": "animate", "target": "rocket", "animation": "rocketDeploy", "duration": 1.35, "after": "rocketStand"}
+      ]},
+      {"action": "sequence", "actions": [
+        {"action": "wait", "duration": 2.3},
+        {"action": "sound", "id": "step"}
+      ]}
+    ]},
+    {"action": "set", "target": "mira", "values": {"x": 725, "y": 550, "visible": true, "direction": 1}},
+    {"action": "set", "target": "lev", "values": {"x": 738, "y": 567, "visible": true, "direction": 1}},
+    {"action": "parallel", "actions": [
+      {"action": "animate", "target": "rocket", "animation": "rocketBoard", "duration": 2.25, "after": "rocketStand"},
+      {"action": "parallel", "actions": [
+        {"action": "sequence", "actions": [
+          {"action": "move", "target": "mira", "duration": 0.45, "to": {"opacity": 1}},
+          {"action": "move", "target": "mira", "duration": 1.1500000000000001, "to": {"x": 860, "y": 563}}
+        ]},
+        {"action": "animate", "target": "mira", "animation": "walk", "duration": 1.6, "after": "idle"}
+      ]},
+      {"action": "parallel", "actions": [
+        {"action": "sequence", "actions": [
+          {"action": "move", "target": "lev", "duration": 0.45, "to": {"opacity": 1}},
+          {"action": "move", "target": "lev", "duration": 1.45, "to": {"x": 773, "y": 587}}
+        ]},
+        {"action": "animate", "target": "lev", "animation": "walk", "duration": 1.9, "after": "idle"}
+      ]}
+    ]},
+    {"action": "parallel", "actions": [
+      {"action": "dialogue", "text": "Ми вдома! Дякуємо за допомогу!", "duration": 4},
+      {"action": "animate", "target": "mira", "animation": "celebrate", "duration": 4, "after": "idle"},
+      {"action": "animate", "target": "lev", "animation": "celebrate", "duration": 4, "after": "idle"}
+    ]},
+    {"action": "end"}
+  ]
+}

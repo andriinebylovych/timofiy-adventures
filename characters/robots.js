@@ -67,6 +67,7 @@
     const color = actor.color ?? (heavy ? '#686985' : '#299df5');
     const eye = actor.eyeColor ?? (heavy ? '#ff8b65' : '#a5fff4');
     const accent = heavy ? '#a49bbb' : '#ffd26c';
+    const damage = pose.damage ?? 0;
     if (morph >= 1) return car(ctx, actor);
     ctx.save();
     ctx.globalAlpha *= 1 - Cartoon.curve(Cartoon.clamp((morph - .7) / .3));
@@ -84,7 +85,8 @@
             });
           });
         });
-        joint(ctx, side * mix(57,79,morph), -44, side * (pose.stride * .65 - morph * 1.35) + pose.arms * (side === 1 ? 1 : -.45), () => {
+        joint(ctx, side * (mix(57,79,morph) + damage * 28), -44 + damage * 58,
+          side * (pose.stride * .65 - morph * 1.35 - damage * .8) + pose.arms * (side === 1 ? 1 : -.45), () => {
           if (morph <= .55) wheel(ctx, side * 9, 0, pose.wheel + side * morph * 2, heavy ? 27 : 22);
           joint(ctx, 0, 3, side * morph * .45, () => {
             panel(ctx, [[-24,-18],[23,-18],[32,5],[18,24],[-23,27],[-30,9]], color);
@@ -113,7 +115,17 @@
       ctx.lineTo(11,-29);
       ctx.lineTo(21,-29);
       ctx.stroke();
-      for (const x of [-36, 24]) rounded(ctx, x,-2,12,11,3,eye);
+      for (const x of [-36, 24]) rounded(ctx, x,-2,12,11,3,damage > .5 ? '#39465e' : eye);
+      if (damage > .25) {
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(12,-58);
+        ctx.lineTo(2,-39);
+        ctx.lineTo(16,-31);
+        ctx.lineTo(7,-12);
+        ctx.stroke();
+      }
       const heads = heavy ? actor.heads ?? 2 : 1;
       for (let i = 0; i < heads; i++) {
         const offset = (i - (heads - 1) / 2) * 61;
@@ -125,7 +137,7 @@
           rounded(ctx,-25,-48,50,24,9,'#1a253d',ink);
           ctx.shadowColor = eye;
           ctx.shadowBlur = 11;
-          for (const x of [-16, 6]) rounded(ctx,x,-41,10,10,4,eye);
+          for (const x of [-16, 6]) rounded(ctx,x,-41,10,10,4,damage > .5 ? '#465579' : eye);
           ctx.shadowBlur = 0;
           rounded(ctx,-10,-19,21,4 + pose.mouth * 6,2,accent);
         });
@@ -148,11 +160,64 @@
     }
   }
 
+  function pillar(ctx, actor, time) {
+    const { pose } = actor;
+    const color = actor.color ?? '#696481';
+    const eye = actor.eyeColor ?? '#ffab6e';
+    const glide = Math.abs(pose.stride);
+    ellipse(ctx,0,-4,49,7,glide > .05 ? '#ffad704d' : '#181a36');
+    panel(ctx,[[-47,-23],[47,-23],[56,-10],[44,1],[-44,1],[-56,-10]],'#424a69');
+    panel(ctx,[[-22,-162],[22,-162],[40,-136],[32,-52],[47,-26],[34,-14],[-34,-14],[-47,-26],[-32,-52],[-40,-136]],color);
+    panel(ctx,[[-15,-151],[15,-151],[23,-118],[14,-45],[-14,-45],[-23,-118]],'#353b57');
+    for (let i = 0; i < 4; i++) {
+      rounded(ctx,-12,-112+i*16,24,5,2,i > 1 && glide > .1 ? eye : '#b79abe');
+    }
+    const heads = actor.heads ?? 2;
+    for (let i = 0; i < heads; i++) {
+      const front = i === heads - 1;
+      const reach = front ? pose.reach ?? 0 : 0;
+      const tongue = front ? pose.tongue ?? 0 : 0;
+      const angle = pose.head * (front ? .55 : -.75) + Math.sin(time * (2 + i)) * .06;
+      const stagger = heads - 1 - i;
+      joint(ctx,(24 - stagger * 46) + reach * 43,-163 - stagger * 40 + reach * 27,angle,() => {
+        rounded(ctx,-24,0,48,19,7,'#9291ac',ink);
+        panel(ctx,[[-30,-65],[21,-65],[37,-49],[42,-23],[34,0],[-22,0],[-35,-19],[-39,-48]],color);
+        panel(ctx,[[-30,-54],[-17,-56],[-24,-75],[-36,-68]],'#ad96ba');
+        rounded(ctx,-24,-49,52,20,6,'#25263e',ink);
+        for (const x of [-14,9]) rounded(ctx,x,-43,11,9,3,eye);
+        const jaw = 4 + pose.mouth * (front ? 20 : 7);
+        rounded(ctx,-10,-22,45,jaw + 7,4,'#23152e',ink);
+        rounded(ctx,-9,-16+jaw,46,8,4,'#8a789e',ink);
+        if (jaw > 8) {
+          for (const x of [2,13,24]) rounded(ctx,x,-22,7,5,2,'#fff5cd');
+        }
+        if (tongue > .02) {
+          const length = tongue * 135;
+          ctx.beginPath();
+          ctx.moveTo(27,-12);
+          ctx.bezierCurveTo(31+length*.28,-22,29+length*.68,8,28+length,-5);
+          ctx.lineCap = 'round';
+          ctx.strokeStyle = '#7d2b66';
+          ctx.lineWidth = 17;
+          ctx.stroke();
+          ctx.strokeStyle = '#fa81ad';
+          ctx.lineWidth = 11;
+          ctx.stroke();
+        }
+      });
+    }
+  }
+
   Cartoon.characters.add('car', { draw: (ctx, actor) => car(ctx, actor), animations: ['idle','drive','stop','wait','turn'] });
-  Cartoon.characters.add('robot', { draw: mechanical, excludes: ['drive','transform'] });
-  Cartoon.characters.add('transformer', { draw: mechanical, transforms: true });
+  const jawPoses = ['tongueLash','bite'];
+  Cartoon.characters.add('robot', { draw: mechanical, excludes: ['drive','transform',...jawPoses] });
+  Cartoon.characters.add('transformer', { draw: mechanical, transforms: true, excludes: jawPoses });
   Cartoon.characters.add('monster', {
     draw: (ctx, actor, time) => mechanical(ctx, actor, time, true),
-    excludes: ['drive','transform']
+    excludes: ['drive','transform',...jawPoses]
+  });
+  Cartoon.characters.add('pillarMonster', {
+    draw: pillar,
+    animations: ['idle','walk','stop','look','talk','dodge','celebrate','wait',...jawPoses]
   });
 })();

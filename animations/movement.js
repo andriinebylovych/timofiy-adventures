@@ -15,6 +15,19 @@
     talk: t => ({ head: cycle(t, 7) * .08, mouth: Math.abs(cycle(t, 17)) }),
     transform: (t, d) => ({ y: -leap(t, d) * 35 }),
     attack: (t, d) => ({ lean: leap(t, d) * .3, arms: -leap(t, d) * 1.65 }),
+    tongueLash: (t, d) => {
+      const reach = leap(t, d) ** 2;
+      return { tongue: reach, mouth: reach, lean: reach * .1 };
+    },
+    bite: (t, d) => {
+      const phase = Cartoon.clamp(t / d);
+      return {
+        reach: Math.sin(Math.PI * phase),
+        mouth: Cartoon.curve(Cartoon.clamp(phase * 5)) * (1 - Cartoon.curve(Cartoon.clamp((phase - .46) * 10)))
+      };
+    },
+    breakApart: (t, d) => ({ damage: Cartoon.curve(Cartoon.clamp(t / d)) }),
+    broken: () => ({ damage: 1 }),
     defend: (t, d) => ({ arms: -1.25 * leap(t, d), lean: -.12 * leap(t, d) }),
     dodge: (t, d) => ({ lean: -.4 * leap(t, d), y: 25 * leap(t, d) }),
     fall: (t, d) => ({ lean: 1.3 * Cartoon.curve(Cartoon.clamp(t / d)), y: 18 * Cartoon.clamp(t / d) }),
