@@ -54,7 +54,6 @@ header p { margin: .5rem 0 0; font-size: 1.25rem; color: #d4e6ff; }
 }
 .city .art { background: linear-gradient(145deg, #234e86, #286d84); }
 .space .art { background: linear-gradient(145deg, #2b2b76, #5f437d); }
-.signal .art { background: linear-gradient(145deg, #235763, #387858); }
 .card-title {
   padding-inline: .35rem;
   font-size: clamp(1.2rem, 2.4vw, 1.65rem);

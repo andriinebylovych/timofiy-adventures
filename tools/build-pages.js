@@ -7,7 +7,6 @@ const { renderStory } = require('./export');
 
 const artwork = {
   'transformer-01': { icon: '🤖', theme: 'city' },
-  'city-test': { icon: '🚦', theme: 'signal' },
   'space-escape-f': { icon: '🚀', theme: 'space', interactive: true }
 };
 const escapeHtml = value => value.replace(/[&<>"]/g, char => ({

@@ -55,12 +55,10 @@ test('validation rejects unknown components, invalid timing, duplicate IDs and m
   assert.throws(() => compile([{ action:'parallel', actions:[{ action:'waitForTap' }] }, { action:'wait',duration:1 }]), /parallel/);
 });
 
-test('demo and independent story validate and export deterministically with no external links', () => {
+test('demo validates and exports deterministically with no external links', () => {
   const first = load('transformer-01');
-  const second = load('city-test');
   const story = engine.compile(first);
   assert.ok(story.duration >= 40 && story.duration <= 60);
-  assert.equal(engine.compile(second).cues.filter(cue => cue.action === 'waitForTap').length,1);
   const output = exportStory('transformer-01');
   const html = fs.readFileSync(output,'utf8');
   assert.equal(fs.readFileSync(exportStory('transformer-01'),'utf8'),html);
@@ -147,7 +145,15 @@ function fakeBrowser(source) {
 }
 
 test('player starts, pauses, resumes, gates on tap, plays audio, ends and restarts', () => {
-  const app = fakeBrowser(load('city-test'));
+  const app = fakeBrowser({
+    version: 1, id: 'player-test', title: 'Тест плеєра', background: 'city', characters: [],
+    timeline: [
+      { action: 'wait', duration: 2 },
+      { action: 'waitForTap' },
+      { action: 'sound', id: 'engine' },
+      { action: 'wait', duration: 4.8 }
+    ]
+  });
   app.get('start').click();
   app.frame(0);
   app.frame(1000);
