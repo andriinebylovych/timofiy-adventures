@@ -3,6 +3,7 @@
 Мета: дитячі історії, які повторно використовують Canvas 2D-компоненти і працюють у браузері офлайн.
 
 - Новий мультфільм: прочитай [формат](docs/STORY_FORMAT.md) і [каталог](docs/COMPONENTS.md), створи сценарій у [stories/](stories/). Не переписуй ядро, не дублюй компоненти й не читай згенеровані HTML без потреби.
+- Кожна історія з `stories/*.json` автоматично з’являється на головній сторінці після `npm run build:pages`. Для власної іконки або позначки гри додай запис за ID у [build-pages.js](tools/build-pages.js); без запису історія все одно з’явиться в каталозі. Перевір запуск і повернення до меню з `dist/pages/index.html`.
 - Код графіки: [characters/](characters/), [backgrounds/](backgrounds/), [effects/](effects/). Пози в [animations/](animations/), звуки в [sounds/](sounds/). Унікальні компоненти — [scenes/](scenes/).
 - Для нового компонента зареєструй ID через API з [ENGINE_API.md](docs/ENGINE_API.md), підключи файл в [index.html](index.html) та онови каталог. Зберігай сумісність зі старими JSON; не змінюй чужі історії без потреби.
 - Запусти `npm run validate -- <id>`, `npm test` після змін коду і `npm run export -- <id>` для нової чи зміненої історії. Перевір локальний HTML і повідом його абсолютний шлях.

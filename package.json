@@ -6,6 +6,7 @@
     "dev": "node tools/serve.js",
     "validate": "node tools/validate.js",
     "export": "node tools/export.js",
+    "build:pages": "node tools/build-pages.js",
     "test": "node --test"
   }
 }
