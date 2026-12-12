@@ -1,0 +1,184 @@
+{
+  "version": 1,
+  "id": "transformer-01",
+  "title": "Трансформер — захисник міста",
+  "background": "city",
+  "audio": {
+    "f-inspects-uk": "assets/audio/f-inspects-uk.wav",
+    "f-wins-uk": "assets/audio/f-wins-uk.wav"
+  },
+  "characters": [
+    {"id": "hero", "type": "transformer", "x": 766, "y": 574, "scale": 1.32, "color": "#249cec", "eyeColor": "#b3fff0", "zIndex": 2}
+  ],
+  "timeline": [
+    {"action": "parallel", "actions": [
+      {"action": "animate", "target": "hero", "animation": "look", "duration": 5.2},
+      {"action": "camera", "duration": 5.2, "to": {"x": 685, "y": 367, "zoom": 1.08}}
+    ]},
+    {"action": "parallel", "actions": [
+      {"action": "transform", "target": "hero", "into": "car", "duration": 2.7},
+      {"action": "sound", "id": "transform"},
+      {"action": "effect", "id": "glow", "x": 766, "y": 483, "duration": 2.7, "color": "#6de6ff", "size": 190},
+      {"action": "sequence", "actions": [
+        {"action": "wait", "duration": 0.58},
+        {"action": "parallel", "actions": [
+          {"action": "effect", "id": "sparks", "x": 765, "y": 505, "duration": 1.6, "color": "#83efff"},
+          {"action": "effect", "id": "shockwave", "x": 766, "y": 535, "duration": 1.5},
+          {"action": "camera", "duration": 0.6, "shake": 5}
+        ]}
+      ]}
+    ]},
+    {"action": "wait", "duration": 1.6},
+    {"action": "spawn", "character": {"id": "f", "type": "monster", "x": 1450, "y": 578, "scale": 1.55, "color": "#62637d", "eyeColor": "#ffa56a", "heads": 2, "direction": -1, "zIndex": 3}},
+    {"action": "parallel", "actions": [
+      {"action": "move", "target": "f", "duration": 6, "to": {"x": 997}},
+      {"action": "animate", "target": "f", "animation": "walk", "duration": 6},
+      {"action": "camera", "duration": 4, "follow": "f", "to": {"zoom": 1.12}},
+      {"action": "repeat", "count": 6, "actions": [
+        {"action": "sound", "id": "step"},
+        {"action": "parallel", "actions": [
+          {"action": "camera", "duration": 0.34, "shake": 6},
+          {"action": "effect", "id": "dust", "x": 1090, "y": 577, "duration": 0.65, "size": 65}
+        ]},
+        {"action": "wait", "duration": 0.35}
+      ]}
+    ]},
+    {"action": "parallel", "actions": [
+      {"action": "animate", "target": "f", "animation": "look", "duration": 1.4},
+      {"action": "camera", "duration": 1.4, "reset": true}
+    ]},
+    {"action": "parallel", "actions": [
+      {"action": "animate", "target": "f", "animation": "talk", "duration": 2.67},
+      {"action": "sound", "id": "f-inspects-uk"},
+      {"action": "dialogue", "text": "Дивна машина. Але це, мабуть, просто автомобіль.", "duration": 4, "target": "f"}
+    ]},
+    {"action": "parallel", "actions": [
+      {"action": "transform", "target": "hero", "into": "robot", "duration": 2.7},
+      {"action": "sound", "id": "transform"},
+      {"action": "effect", "id": "glow", "x": 765, "y": 488, "duration": 2.7, "color": "#8eeaff", "size": 205},
+      {"action": "sequence", "actions": [
+        {"action": "wait", "duration": 0.7},
+        {"action": "parallel", "actions": [
+          {"action": "effect", "id": "sparks", "x": 765, "y": 487, "duration": 1.8, "color": "#fff39a"},
+          {"action": "camera", "duration": 0.65, "shake": 7}
+        ]}
+      ]},
+      {"action": "sequence", "actions": [
+        {"action": "wait", "duration": 0.85},
+        {"action": "parallel", "actions": [
+          {"action": "move", "target": "f", "duration": 1.3, "to": {"x": 1080}},
+          {"action": "animate", "target": "f", "animation": "dodge", "duration": 1.35}
+        ]}
+      ]}
+    ]},
+    {"action": "parallel", "actions": [
+      {"action": "animate", "target": "hero", "animation": "defend", "duration": 1.8},
+      {"action": "animate", "target": "f", "animation": "look", "duration": 1.8},
+      {"action": "camera", "duration": 1.8, "to": {"x": 888, "y": 405, "zoom": 1.12}}
+    ]},
+    {"action": "parallel", "actions": [
+      {"action": "animate", "target": "f", "animation": "attack", "duration": 1.8},
+      {"action": "animate", "target": "hero", "animation": "defend", "duration": 1.8},
+      {"action": "move", "target": "f", "duration": 0.89, "to": {"x": 1040}},
+      {"action": "sequence", "actions": [
+        {"action": "wait", "duration": 0.72},
+        {"action": "parallel", "actions": [
+          {"action": "sound", "id": "hit"},
+          {"action": "effect", "id": "sparks", "x": 892, "y": 438, "duration": 0.65, "intensity": 1.6},
+          {"action": "effect", "id": "flash", "x": 892, "y": 438, "duration": 0.32},
+          {"action": "camera", "duration": 0.46, "shake": 9}
+        ]}
+      ]}
+    ]},
+    {"action": "parallel", "actions": [
+      {"action": "move", "target": "hero", "duration": 1.4, "to": {"x": 674}},
+      {"action": "animate", "target": "hero", "animation": "dodge", "duration": 1.4},
+      {"action": "move", "target": "f", "duration": 1.4, "to": {"x": 1080}},
+      {"action": "animate", "target": "f", "animation": "stop", "duration": 1.4}
+    ]},
+    {"action": "parallel", "actions": [
+      {"action": "animate", "target": "hero", "animation": "jump", "duration": 1.9},
+      {"action": "move", "target": "hero", "duration": 1.9, "to": {"x": 786}},
+      {"action": "animate", "target": "f", "animation": "defend", "duration": 1.9},
+      {"action": "sequence", "actions": [
+        {"action": "wait", "duration": 0.94},
+        {"action": "parallel", "actions": [
+          {"action": "effect", "id": "trail", "x": 805, "y": 349, "duration": 0.75, "color": "#78e6ff"},
+          {"action": "sound", "id": "energy"}
+        ]}
+      ]}
+    ]},
+    {"action": "parallel", "actions": [
+      {"action": "animate", "target": "hero", "animation": "attack", "duration": 1.55},
+      {"action": "animate", "target": "f", "animation": "defend", "duration": 1.55},
+      {"action": "sequence", "actions": [
+        {"action": "wait", "duration": 0.58},
+        {"action": "parallel", "actions": [
+          {"action": "sound", "id": "hit"},
+          {"action": "effect", "id": "sparks", "x": 910, "y": 430, "duration": 0.65, "intensity": 1.6},
+          {"action": "effect", "id": "flash", "x": 910, "y": 430, "duration": 0.32},
+          {"action": "camera", "duration": 0.46, "shake": 9}
+        ]}
+      ]}
+    ]},
+    {"action": "parallel", "actions": [
+      {"action": "move", "target": "hero", "duration": 1.8, "to": {"x": 630}},
+      {"action": "animate", "target": "hero", "animation": "dodge", "duration": 1.8},
+      {"action": "move", "target": "f", "duration": 1.8, "to": {"x": 1080}},
+      {"action": "animate", "target": "f", "animation": "dodge", "duration": 1.8},
+      {"action": "camera", "duration": 1.8, "reset": true},
+      {"action": "effect", "id": "dust", "x": 930, "y": 576, "duration": 1.25, "size": 169}
+    ]},
+    {"action": "parallel", "actions": [
+      {"action": "move", "target": "hero", "duration": 2.0, "to": {"x": 754}},
+      {"action": "animate", "target": "hero", "animation": "run", "duration": 2.0},
+      {"action": "move", "target": "f", "duration": 2.0, "to": {"x": 1000}},
+      {"action": "animate", "target": "f", "animation": "run", "duration": 2.0}
+    ]},
+    {"action": "parallel", "actions": [
+      {"action": "animate", "target": "hero", "animation": "attack", "duration": 2.4},
+      {"action": "animate", "target": "f", "animation": "attack", "duration": 2.4},
+      {"action": "sequence", "actions": [
+        {"action": "wait", "duration": 0.93},
+        {"action": "parallel", "actions": [
+          {"action": "parallel", "actions": [
+            {"action": "sound", "id": "hit"},
+            {"action": "effect", "id": "sparks", "x": 877, "y": 433, "duration": 0.65, "intensity": 1.6},
+            {"action": "effect", "id": "flash", "x": 877, "y": 433, "duration": 0.32},
+            {"action": "camera", "duration": 0.46, "shake": 9}
+          ]},
+          {"action": "effect", "id": "shockwave", "x": 877, "y": 433, "duration": 1.43, "size": 325, "color": "#85eaff"},
+          {"action": "effect", "id": "energy", "x": 877, "y": 433, "duration": 1.37, "color": "#8fedff"},
+          {"action": "sound", "id": "energy"}
+        ]}
+      ]}
+    ]},
+    {"action": "parallel", "actions": [
+      {"action": "move", "target": "hero", "duration": 1.35, "to": {"x": 650, "y": 590, "rotation": -1.32}, "easing": "out"},
+      {"action": "animate", "target": "f", "animation": "stop", "duration": 1.35},
+      {"action": "camera", "duration": 1.35, "reset": true},
+      {"action": "sequence", "actions": [
+        {"action": "wait", "duration": 0.75},
+        {"action": "parallel", "actions": [
+          {"action": "sound", "id": "step"},
+          {"action": "effect", "id": "dust", "x": 570, "y": 585, "duration": 0.6, "size": 105}
+        ]}
+      ]}
+    ]},
+    {"action": "parallel", "actions": [
+      {"action": "animate", "target": "hero", "animation": "wait", "duration": 4},
+      {"action": "sequence", "actions": [
+        {"action": "parallel", "actions": [
+          {"action": "animate", "target": "f", "animation": "celebrate", "duration": 1.25},
+          {"action": "sound", "id": "mechanism"}
+        ]},
+        {"action": "parallel", "actions": [
+          {"action": "animate", "target": "f", "animation": "talk", "duration": 1.22},
+          {"action": "sound", "id": "f-wins-uk"},
+          {"action": "dialogue", "target": "f", "text": "Цього разу перемога моя!", "duration": 2.75}
+        ]}
+      ]}
+    ]},
+    {"action": "end"}
+  ]
+}

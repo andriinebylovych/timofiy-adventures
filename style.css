@@ -1,0 +1,23 @@
+:root { color-scheme: dark; font-family: system-ui, sans-serif; background: #111629; color: #fff4e1; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; background: radial-gradient(ellipse at top, #283455, #111629 68%); }
+main { width: min(96vw, 1100px); width: min(96vw, 1100px, calc((100dvh - 100px) * 16 / 9)); }
+header, footer { display: flex; align-items: center; gap: 12px; min-height: 48px; }
+header { justify-content: space-between; }
+.brand { color: #f7c376; font-weight: 800; font-size: .75rem; letter-spacing: .17em; }
+.screen { position: relative; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; background: #25315a; box-shadow: 0 16px 65px #050814a0; container-type: inline-size; }
+canvas { display: block; width: 100%; height: 100%; }
+button { font: inherit; font-weight: 750; cursor: pointer; border: 0; padding: .42rem .8rem; background: #283557; color: inherit; border-radius: 999px; min-height: 34px; }
+button:focus-visible { outline: 3px solid #ffda8e; outline-offset: 2px; }
+button:disabled { cursor: default; opacity: .45; }
+.intro { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 0 7%; background: linear-gradient(90deg, #11162cf5, #11162ca0 39%, transparent 70%); }
+h1 { text-wrap: balance; font-size: clamp(1.25rem, 5.5cqw, 3.7rem); max-width: 9em; line-height: 1; margin: 0 0 .35em; color: #fff1cd; }
+#start { color: #292136; background: #ffd382; padding-inline: 1.1rem; }
+#caption, #error { position: absolute; bottom: 5%; left: 50%; transform: translateX(-50%); width: max-content; max-width: 92%; padding: .45em .85em; background: #131b35ef; border-radius: 12px; text-align: center; font-weight: 650; font-size: clamp(.7rem, 2.4cqw, 1.32rem); }
+[hidden] { display: none !important; }
+progress { flex: 1; width: 0; height: 8px; accent-color: #f7c376; }
+main:fullscreen { width: min(100vw, calc((100dvh - 96px) * 16 / 9)); margin: auto; }
+#continue { position: absolute; bottom: 18%; left: 50%; transform: translateX(-50%); background: #ffd382; color: #292136; }
+#volume { width: min(18vw, 85px); accent-color: #ffd382; }
+.brand { margin-right: auto; }
+button { min-height: 40px; min-width: 44px; }

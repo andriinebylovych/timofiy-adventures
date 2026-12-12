@@ -1,0 +1,132 @@
+'use strict';
+
+(async () => {
+  const get = id => document.getElementById(id);
+  try {
+    const data = get('story');
+    const source = data.textContent.trim() ? JSON.parse(data.textContent) : await loadStory(data.dataset.src);
+    const story = Cartoon.compile(source);
+    const audio = Cartoon.audio(story.audio);
+    const draw = Cartoon.renderer(document.querySelector('canvas'));
+    const intro = get('intro');
+    const caption = get('caption');
+    const advance = get('continue');
+    const play = get('play');
+    const restart = get('restart');
+    const progress = get('progress');
+    const sound = get('sound');
+    const fullscreen = get('fullscreen');
+    let mode = 'ready';
+    let time = 0;
+    let cursor = 0;
+    let frame = null;
+    let lastStamp = null;
+    let lastCaption = null;
+    let muted = false;
+    get('title').textContent = story.title;
+    document.title = story.title + ' · Cartoon Engine';
+    progress.max = story.duration;
+
+    function paint() {
+      const gate = mode === 'waiting' ? cursor - 1 : story.cues.findIndex((cue,index) => index >= cursor && cue.action === 'waitForTap' && cue.at === time);
+      const scene = Cartoon.evaluate(story,time,gate >= 0 ? gate : story.cues.length);
+      draw(scene,time);
+      if (lastCaption !== scene.caption) {
+        caption.textContent = scene.caption?.text ?? '';
+        caption.hidden = !scene.caption;
+        lastCaption = scene.caption;
+      }
+      progress.value = time;
+    }
+    function controls(next) {
+      mode = next;
+      intro.hidden = mode !== 'ready' && mode !== 'ended';
+      advance.hidden = mode !== 'waiting';
+      play.disabled = ['ready','waiting','ended'].includes(mode);
+      restart.disabled = mode === 'ready';
+      play.textContent = mode === 'playing' ? 'Ⅱ' : '▶';
+      play.setAttribute('aria-label',mode === 'playing' ? 'Пауза' : 'Продовжити');
+      get('start').textContent = mode === 'ended' ? '↺  Дивитися ще' : '▶  Дивитися';
+    }
+    function halt(next) {
+      if (frame !== null) cancelAnimationFrame(frame);
+      frame = null;
+      lastStamp = null;
+      audio.stop();
+      controls(next);
+    }
+    function step(stamp) {
+      frame = null;
+      const elapsed = lastStamp === null ? 0 : Math.max(0,(stamp - lastStamp) / 1000);
+      lastStamp = stamp;
+      const next = Math.min(time + elapsed,story.duration);
+      while (cursor < story.cues.length && story.cues[cursor].at <= next) {
+        const cue = story.cues[cursor++];
+        if (cue.action === 'waitForTap') {
+          time = cue.at;
+          halt('waiting');
+          paint();
+          return;
+        }
+        if (cue.action === 'sound') audio.play(cue.id);
+        if (cue.action === 'dialogue' && cue.speak) audio.speak(cue.text);
+      }
+      time = next;
+      paint();
+      if (time >= story.duration) halt('ended');
+      else frame = requestAnimationFrame(step);
+    }
+    function resume() {
+      if (mode === 'playing') return;
+      audio.unlock();
+      controls('playing');
+      frame = requestAnimationFrame(step);
+    }
+    function begin() {
+      halt('ready');
+      time = 0;
+      cursor = 0;
+      paint();
+      resume();
+    }
+    get('start').addEventListener('click',begin);
+    restart.addEventListener('click',begin);
+    play.addEventListener('click',() => mode === 'playing' ? halt('paused') : resume());
+    advance.addEventListener('click',resume);
+    sound.addEventListener('click',() => {
+      muted = !muted;
+      audio.mute(muted);
+      sound.setAttribute('aria-pressed',String(!muted));
+      sound.textContent = muted ? 'Без звуку' : 'Звук';
+      if (!muted) audio.unlock();
+    });
+    get('volume').addEventListener('input',event => audio.volume(Number(event.target.value)));
+    fullscreen.hidden = !document.fullscreenEnabled;
+    fullscreen.addEventListener('click',async () => {
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await document.querySelector('main').requestFullscreen();
+      } catch {
+        // Local-file viewers may expose the API but deny the request.
+      }
+    });
+    document.addEventListener('visibilitychange',() => {
+      if (document.hidden && mode === 'playing') halt('paused');
+    });
+    if (globalThis.ResizeObserver) new ResizeObserver(paint).observe(document.querySelector('canvas'));
+    else window.addEventListener('resize',paint);
+    controls('ready');
+    paint();
+  } catch (error) {
+    const notice = get('error');
+    notice.textContent = 'Не вдалося відкрити мультфільм: ' + error.message;
+    notice.hidden = false;
+    get('start').disabled = true;
+    console.error(error);
+  }
+  async function loadStory(url) {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error('Сценарій не знайдено');
+    return response.json();
+  }
+})();

@@ -1,0 +1,11 @@
+{
+  "name": "cartoon-engine",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "node tools/serve.js",
+    "validate": "node tools/validate.js",
+    "export": "node tools/export.js",
+    "test": "node --test"
+  }
+}

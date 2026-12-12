@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111629">
+  <title>Трансформер — захисник міста · Cartoon Engine</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header><span class="brand">✦ &nbsp; МУЛЬТМАЙСТЕРНЯ</span><button id="sound" aria-pressed="true">Звук</button><input id="volume" type="range" min="0" max="1" step=".05" value=".65" aria-label="Гучність"></header>
+    <section class="screen" aria-label="Мультфільм">
+      <canvas aria-label="Анімована сцена"></canvas>
+      <div class="intro" id="intro">
+        <h1 id="title"></h1>
+        <button id="start">▶ &nbsp; Дивитися</button>
+      </div>
+      <div id="caption" role="status" hidden></div>
+      <button id="continue" hidden>Продовжити</button>
+      <p id="error" role="alert" hidden></p>
+    </section>
+    <footer>
+      <button id="play" aria-label="Пауза" disabled>Ⅱ</button>
+      <progress id="progress" max="1" value="0" aria-label="Перебіг мультфільму"></progress>
+      <button id="restart" aria-label="Спочатку" disabled>↺</button>
+      <button id="fullscreen" aria-label="Повний екран">⛶</button>
+    </footer>
+  </main>
+  <script type="application/json" id="story" data-src="stories/transformer-01.json"></script>
+  <script src="engine/registry.js"></script>
+  <script src="engine/utils.js"></script>
+  <script src="animations/movement.js"></script>
+  <script src="characters/robots.js"></script>
+  <script src="backgrounds/city.js"></script>
+  <script src="effects/particles.js"></script>
+  <script src="scenes/signal.js"></script>
+  <script src="sounds/procedural.js"></script>
+  <script src="engine/audio.js"></script>
+  <script src="engine/timeline.js"></script>
+  <script src="engine/renderer.js"></script>
+  <script src="engine/player.js"></script>
+</body>
+</html>
