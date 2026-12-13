@@ -432,7 +432,13 @@
       {"action": "parallel", "actions": [
         {"action": "animate", "target": "gold", "animation": "celebrate", "duration": 1.1},
         {"action": "sound", "id": "guardianGardenTone"}
-      ]}
+      ]},
+      {"action": "set", "target": "gold", "values": {"direction": -1}},
+      {"action": "parallel", "actions": [
+        {"action": "move", "target": "gold", "duration": 2.6, "to": {"x": 110, "y": 626}},
+        {"action": "animate", "target": "gold", "animation": "walk", "duration": 2.6}
+      ]},
+      {"action": "set", "target": "gold", "values": {"direction": 1}}
     ]},
     {"action": "sequence", "actions": [
       {"action": "set", "target": "double", "values": {"visible": true}},
@@ -454,12 +460,6 @@
         {"action": "sound", "id": "guardianStomp"},
         {"action": "effect", "id": "dust", "duration": 0.85, "x": 1035, "y": 587, "size": 140}
       ]},
-      {"action": "set", "target": "gold", "values": {"direction": -1}},
-      {"action": "parallel", "actions": [
-        {"action": "move", "target": "gold", "duration": 0.9, "to": {"x": 512, "scale": 0.74}},
-        {"action": "animate", "target": "gold", "animation": "walk", "duration": 0.9}
-      ]},
-      {"action": "set", "target": "gold", "values": {"zIndex": -1, "direction": 1}},
       {"action": "set", "target": "silver", "values": {"visible": true}},
       {"action": "parallel", "actions": [
         {"action": "move", "target": "silver", "duration": 0.9, "to": {"opacity": 1}},
