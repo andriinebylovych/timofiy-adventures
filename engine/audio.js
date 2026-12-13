@@ -28,13 +28,13 @@ Cartoon.audio = function audio(assets = {}) {
     unlock,
     volume(value) { volume = value; levels(); },
     mute(value) { muted = value; levels(); if (muted) globalThis.speechSynthesis?.cancel(); },
-    play(id) {
+    play(id, offset = 0) {
       if (muted) return;
       if (Object.hasOwn(assets,id)) {
         if (!samples.has(id)) samples.set(id,new Audio(assets[id]));
         const sample = samples.get(id);
         levels();
-        sample.currentTime = 0;
+        sample.currentTime = offset;
         sample.play().catch(() => {});
       } else if (context) {
         for (const [from,to,length,type,level,delay = 0] of Cartoon.sounds.get(id)) {

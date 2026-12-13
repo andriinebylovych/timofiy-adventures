@@ -27,6 +27,7 @@
     let muted = false;
     let interaction = null;
     let automatic = false;
+    let resumeAfterSeek = null;
     const hasTasks = story.cues.some(cue => cue.action === 'custom' && cue.waitForCompletion);
     get('title').textContent = story.title;
     document.title = story.title + ' · Cartoon Engine';
@@ -64,6 +65,17 @@
       interaction?.clearInput();
       controls(next);
     }
+    function startInteraction(cue, enabled = true) {
+      resetInteraction();
+      interaction = Cartoon.scenes.get(cue.id).interact(canvas,cue,{
+        playSound: audio.play,
+        isAutomatic: () => automatic,
+        setAutomatic: enabled => { automatic = enabled; }
+      });
+      interaction.end = cue.at + cue.duration;
+      interaction.blocking = cue.waitForCompletion === true;
+      interaction.setActive(enabled);
+    }
     function step(stamp) {
       frame = null;
       const elapsed = lastStamp === null ? 0 : Math.max(0,(stamp - lastStamp) / 1000);
@@ -85,14 +97,7 @@
         if (cue.action === 'custom') {
           const start = Cartoon.scenes.get(cue.id).interact;
           if (start && (cue.waitForCompletion || next < cue.at + cue.duration)) {
-            interaction?.dispose();
-            interaction = start(canvas, cue, {
-              playSound: audio.play,
-              isAutomatic: () => automatic,
-              setAutomatic: enabled => { automatic = enabled; }
-            });
-            interaction.end = cue.at + cue.duration;
-            interaction.blocking = cue.waitForCompletion === true;
+            startInteraction(cue);
             if (interaction.blocking) next = cue.at;
           }
         }
@@ -116,15 +121,37 @@
       if (mode === 'playing') return;
       audio.unlock();
       controls('playing');
+      const voice = story.cues.slice(0,cursor).findLast(cue =>
+        cue.action === 'dialogue' && cue.at < time && time < cue.at + cue.duration);
+      if (voice) {
+        const sample = story.cues.find(cue => cue.action === 'sound' &&
+          cue.at === voice.at && Object.hasOwn(story.audio ?? {},cue.id));
+        if (sample) audio.play(sample.id,time - voice.at);
+      }
       frame = requestAnimationFrame(step);
     }
     function begin() {
+      resumeAfterSeek = null;
       halt('ready');
       resetInteraction();
       time = 0;
       cursor = 0;
       paint();
       resume();
+    }
+    function seek() {
+      if (resumeAfterSeek === null) resumeAfterSeek = mode === 'playing' || mode === 'ready';
+      halt('paused');
+      resetInteraction();
+      time = Number(progress.value);
+      const clip = story.cues.findLast(cue => cue.action === 'custom' && cue.at < time &&
+        time < cue.at + cue.duration && Cartoon.scenes.get(cue.id).interact);
+      if (clip?.waitForCompletion) time = clip.at;
+      else if (clip) startInteraction(clip,false);
+      cursor = story.cues.findIndex(cue => cue.at >= time);
+      if (cursor === -1) cursor = story.cues.length;
+      if (time >= story.duration) controls('ended');
+      paint();
     }
     function resetInteraction() {
       interaction?.dispose();
@@ -135,6 +162,13 @@
     restart.addEventListener('click',begin);
     play.addEventListener('click',() => mode === 'playing' ? halt('paused') : resume());
     advance.addEventListener('click',resume);
+    progress.addEventListener('input',seek);
+    progress.addEventListener('change',() => {
+      if (resumeAfterSeek === null) seek();
+      const shouldResume = resumeAfterSeek;
+      resumeAfterSeek = null;
+      if (shouldResume && mode !== 'ended') resume();
+    });
     sound.addEventListener('click',() => {
       muted = !muted;
       audio.mute(muted);

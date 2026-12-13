@@ -219,6 +219,52 @@ test('completion tasks hold the plot, preserve auto mode and dispose on replay',
   assert.throws(() => compile([{ action:'parallel',actions:[task] }]), /waitForCompletion/);
 });
 
+test('scrubbing crosses past cues and restarts an interactive clip at its beginning', () => {
+  let started = 0;
+  let disposed = 0;
+  const draw = () => {};
+  draw.interact = () => {
+    started++;
+    return {
+      update: () => false,
+      apply() {},
+      clearInput() {},
+      setActive() {},
+      dispose() { disposed++; }
+    };
+  };
+  const app = fakeBrowser({
+    version:1,id:'seek-test',title:'Перемотка',background:'city',characters:[],
+    timeline:[
+      { action:'wait',duration:2 },
+      { action:'sound',id:'step' },
+      { action:'custom',id:'task',duration:2,waitForCompletion:true },
+      { action:'wait',duration:4 }
+    ]
+  }, api => api.scenes.add('task',draw));
+  const control = app.get('progress');
+  function seek(value) {
+    control.value = value;
+    control.handlers.get('input')();
+    control.handlers.get('change')();
+  }
+  seek(6);
+  app.frame(0);
+  assert.equal(control.value,6);
+  assert.equal(started,0);
+  assert.equal(app.sounds(),0);
+  seek(3);
+  assert.equal(control.value,2);
+  app.frame(50);
+  assert.equal(started,1);
+  app.frame(2000);
+  assert.equal(control.value,2);
+  seek(7);
+  assert.equal(disposed,1);
+  app.frame(2050);
+  assert.equal(control.value,7);
+});
+
 test('all demo frames render finite Canvas coordinates and background traffic moves', () => {
   const app = fakeBrowser(load('transformer-01'));
   app.get('start').click();
