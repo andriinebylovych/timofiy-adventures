@@ -3,6 +3,16 @@
   "id": "space-escape-f",
   "title": "Космічна втеча від Ф",
   "background": "starflight",
+  "audio": {
+    "space-planet-uk": "assets/audio/space-planet-uk.wav",
+    "space-landing-uk": "assets/audio/space-landing-uk.wav",
+    "space-stones-uk": "assets/audio/space-stones-uk.wav",
+    "space-run-uk": "assets/audio/space-run-uk.wav",
+    "space-pursuit-uk": "assets/audio/space-pursuit-uk.wav",
+    "space-controls-uk": "assets/audio/space-controls-uk.wav",
+    "space-escape-uk": "assets/audio/space-escape-uk.wav",
+    "space-home-uk": "assets/audio/space-home-uk.wav"
+  },
   "characters": [
     {"id": "rocket", "type": "rocket", "x": 352, "y": 346, "scale": 1.65, "rotation": -0.08, "state": "rocketFlight", "zIndex": 3},
     {"id": "mira", "type": "astronaut", "color": "#85efda", "visible": false, "scale": 1.04},
@@ -13,7 +23,7 @@
       {"action": "move", "target": "rocket", "duration": 4, "to": {"x": 865, "y": 376, "rotation": 0.18}},
       {"action": "sequence", "actions": [
         {"action": "wait", "duration": 0.7},
-        {"action": "dialogue", "text": "Міро, бачу фіолетову планету!", "duration": 2.8}
+        {"action": "parallel", "actions": [{"action": "sound", "id": "space-planet-uk"}, {"action": "dialogue", "text": "Міро, бачу фіолетову планету!", "duration": 2.8}]}
       ]}
     ]},
     {"action": "parallel", "actions": [
@@ -27,7 +37,7 @@
     {"action": "parallel", "actions": [
       {"action": "move", "target": "rocket", "duration": 2.7, "to": {"x": 375, "y": 527, "rotation": 0}},
       {"action": "animate", "target": "rocket", "animation": "rocketLand", "duration": 2.7, "after": "idle"},
-      {"action": "dialogue", "text": "Готуємося до посадки!", "duration": 2.3}
+      {"action": "parallel", "actions": [{"action": "sound", "id": "space-landing-uk"}, {"action": "dialogue", "text": "Готуємося до посадки!", "duration": 2.3}]}
     ]},
     {"action": "parallel", "actions": [
       {"action": "sound", "id": "mechanism"},
@@ -65,7 +75,7 @@
       ]},
       {"action": "sequence", "actions": [
         {"action": "wait", "duration": 2.6},
-        {"action": "dialogue", "text": "Дивись, камінці блищать!", "duration": 2}
+        {"action": "parallel", "actions": [{"action": "sound", "id": "space-stones-uk"}, {"action": "dialogue", "text": "Дивись, камінці блищать!", "duration": 2}]}
       ]}
     ]},
     {"action": "spawn", "character": {"id": "f", "type": "pillarMonster", "x": 1435, "y": 535, "scale": 1.34, "color": "#62637d", "eyeColor": "#ffa56a", "heads": 2, "direction": -1, "zIndex": 3}},
@@ -79,7 +89,7 @@
       ]}
     ]},
     {"action": "parallel", "actions": [
-      {"action": "dialogue", "text": "Двоголова Ф! До ракети!", "duration": 2.2},
+      {"action": "parallel", "actions": [{"action": "sound", "id": "space-run-uk"}, {"action": "dialogue", "text": "Двоголова Ф! До ракети!", "duration": 2.2}]},
       {"action": "sequence", "actions": [
         {"action": "set", "target": "mira", "values": {"direction": -1}},
         {"action": "parallel", "actions": [
@@ -137,14 +147,14 @@
       ]}
     ]},
     {"action": "parallel", "actions": [
-      {"action": "move", "target": "rocket", "duration": 1.7, "to": {"x": 490, "y": 360}},
-      {"action": "move", "target": "f", "duration": 1.7, "to": {"x": 203, "y": 472, "rotation": 0.28}},
-      {"action": "dialogue", "text": "Ф летить за нами! Керуй ракетою!", "duration": 1.7}
+      {"action": "move", "target": "rocket", "duration": 1.7, "to": {"x": 550, "y": 360}},
+      {"action": "move", "target": "f", "duration": 1.7, "to": {"x": 175, "y": 472, "rotation": 0.28}},
+      {"action": "parallel", "actions": [{"action": "sound", "id": "space-pursuit-uk"}, {"action": "dialogue", "text": "Ф летить за нами! Керуй ракетою!", "duration": 2.3}]}
     ]},
     {"action": "parallel", "actions": [
       {"action": "custom", "id": "spaceChase", "duration": 28, "rocket": "rocket", "pursuer": "f"},
       {"action": "sequence", "actions": [
-        {"action": "dialogue", "text": "Тримай ↑ або ↓, щоб облетіти астероїди!", "duration": 3.6},
+        {"action": "parallel", "actions": [{"action": "sound", "id": "space-controls-uk"}, {"action": "dialogue", "text": "Тримай ↑ або ↓, щоб облетіти астероїди!", "duration": 3.6}]},
         {"action": "wait", "duration": 19.4},
         {"action": "move", "target": "f", "duration": 5, "to": {"x": -74, "y": 436, "scale": 0.55, "opacity": 0}}
       ]},
@@ -152,7 +162,7 @@
     ]},
     {"action": "parallel", "actions": [
       {"action": "move", "target": "rocket", "duration": 4.2, "to": {"x": 992, "y": 252, "rotation": -0.14}},
-      {"action": "dialogue", "text": "Ура! Ми відірвалися від Ф. Летимо додому!", "duration": 3.8},
+      {"action": "parallel", "actions": [{"action": "sound", "id": "space-escape-uk"}, {"action": "dialogue", "text": "Ура! Ми відірвалися від Ф. Летимо додому!", "duration": 3.8}]},
       {"action": "custom", "id": "earthAhead", "duration": 4.2}
     ]},
     {"action": "parallel", "actions": [
@@ -194,7 +204,7 @@
       ]}
     ]},
     {"action": "parallel", "actions": [
-      {"action": "dialogue", "text": "Ми вдома! Дякуємо за допомогу!", "duration": 4},
+      {"action": "parallel", "actions": [{"action": "sound", "id": "space-home-uk"}, {"action": "dialogue", "text": "Ми вдома! Дякуємо за допомогу!", "duration": 4}]},
       {"action": "animate", "target": "mira", "animation": "celebrate", "duration": 4, "after": "idle"},
       {"action": "animate", "target": "lev", "animation": "celebrate", "duration": 4, "after": "idle"}
     ]},
