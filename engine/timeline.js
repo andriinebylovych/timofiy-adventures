@@ -141,6 +141,9 @@
         } else {
           const { action } = cue;
           require(supported.has(action), path + ': невідома дія ' + action);
+          require(cue.waitForCompletion === undefined || action === 'custom' &&
+            typeof cue.waitForCompletion === 'boolean' && (!cue.waitForCompletion || !concurrent),
+          path + ': waitForCompletion доступний лише для послідовної custom-сцени');
           require(!concurrent || !['waitForTap','end'].includes(action), path + ': ' + action + ' не можна вкладати в parallel');
           require(!timed.has(action) || number(cue.duration) && cue.duration > 0, path + ': потрібна додатна duration');
           require(cue.duration === undefined || number(cue.duration) && cue.duration >= 0, path + ': некоректна duration');
@@ -181,7 +184,11 @@
         check(validWeather(cue.weather), 'weather: очікується clear або rain');
       }
       if (action === 'traffic') check(typeof cue.enabled === 'boolean', 'enabled має бути boolean');
-      if (action === 'custom') check(Cartoon.scenes.has(cue.id), 'невідома спеціальна сцена ' + cue.id);
+      if (action === 'custom') {
+        check(Cartoon.scenes.has(cue.id), 'невідома спеціальна сцена ' + cue.id);
+        check(!cue.waitForCompletion || typeof Cartoon.scenes.get(cue.id).interact === 'function',
+          'waitForCompletion потребує інтерактивного компонента');
+      }
       if (action === 'end') {
         story.duration = cue.at;
         story.cues = cues.slice(0,index);

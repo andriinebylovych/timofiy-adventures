@@ -68,7 +68,7 @@ test('demo validates and exports deterministically with no external links', () =
   assert.match(JSON.parse(data).audio['f-wins-uk'], /^data:audio\/wav;base64,/);
 });
 
-function fakeBrowser(source) {
+function fakeBrowser(source, configure) {
   class Element {
     constructor() {
       this.handlers = new Map();
@@ -131,6 +131,7 @@ function fakeBrowser(source) {
     ResizeObserver: class { observe() {} }
   });
   for (const [name] of [...read('index.html').matchAll(/<script src="([^"]+)"><\/script>/g)].map(match => [match[1]])) {
+    if (name === 'engine/player.js') configure?.(context.Cartoon);
     vm.runInContext(read(name),context,{ filename:name });
   }
   function frame(stamp) {
@@ -177,6 +178,45 @@ test('player starts, pauses, resumes, gates on tap, plays audio, ends and restar
   app.get('restart').click();
   assert.equal(app.pending(),1);
   assert.equal(app.get('progress').value,0);
+});
+
+test('completion tasks hold the plot, preserve auto mode and dispose on replay', () => {
+  let complete = false;
+  let disposed = 0;
+  let automatic;
+  const draw = () => {};
+  draw.interact = (_, cue, player) => {
+    automatic = player.isAutomatic();
+    return {
+      update: () => complete,
+      apply() {},
+      clearInput() {},
+      setActive() {},
+      dispose() { disposed++; }
+    };
+  };
+  const task = { action:'custom',id:'task',duration:1,waitForCompletion:true };
+  const app = fakeBrowser({
+    version:1,id:'completion-test',title:'Завдання',background:'city',characters:[],
+    timeline:[{ action:'wait',duration:2 },task,{ action:'sound',id:'step' },{ action:'wait',duration:4 }]
+  }, api => api.scenes.add('task',draw));
+  app.get('auto-start').click();
+  app.frame(0);
+  app.frame(8500);
+  app.frame(9200);
+  assert.equal(automatic,true);
+  assert.equal(app.get('progress').value,2);
+  assert.equal(app.sounds(),0);
+  app.get('restart').click();
+  assert.equal(disposed,1);
+  app.frame(10000);
+  app.frame(12000);
+  complete = true;
+  app.frame(12050);
+  assert.equal(disposed,2);
+  assert.ok(app.get('progress').value >= 3);
+  assert.equal(app.sounds(),2);
+  assert.throws(() => compile([{ action:'parallel',actions:[task] }]), /waitForCompletion/);
 });
 
 test('all demo frames render finite Canvas coordinates and background traffic moves', () => {

@@ -23,3 +23,7 @@
 - **`astronaut`:** колір скафандра `color`; `idle, walk, run, look, celebrate, wait`.
 - **Космічні декорації:** `starflight` (рухомі зорі й планети), `violetPlanet` (фіолетова поверхня), `earthHome` (земний пейзаж).
 - **Космічні сцени:** `spaceChase` (гра з астероїдами; поля `rocket` і `pursuer` — ID персонажів), `spaceFade` (затемнення для зміни декорації в середині кліпу), `earthAhead` (Земля на підльоті).
+
+- **Захисник будинку:** `guardianSkeleton` (`variant`: `gold`, `bone`, `frost`; додаткові пози `guardianBow`, `guardianWindowTalk`, `guardianStraighten`); `soupResident` (`color`, поза `soupEat`); `guardianLetter` (одна або дві голови, спільна модель із `pillarMonster`); `gardenVisitor` (`variant`: `sun`, `puff`; додаткові пози `gardenFear`, `gardenFlee`).
+- **Декорації будинку:** `guardianGarden` і `guardianKitchen`; спеціальні сцени `soupTable`, `guardianGate`, `guardianCloud`, `guardianFade`, `guardianEnd`. Інтерактивний кліп `guardianTask` має фази `duel`, `finish`, `patrol`, `scan`.
+- **Звуки захисника:** `guardianBurst`, `guardianScan`, `guardianGardenTone`.

@@ -59,3 +59,41 @@ header:has(.catalog-link) .brand { visibility: hidden; flex: 1; min-width: 0; }
   line-height: 1;
 }
 .flight-controls button:active { background: #fff3c5; transform: translateY(2px); }
+
+#auto-start { margin-top: .45rem; background: #354369; }
+.guardian-controls {
+  position: absolute;
+  inset: auto 2% 3%;
+  display: grid;
+  justify-items: center;
+  gap: .35rem;
+  pointer-events: none;
+}
+.guardian-controls > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(3px, 1cqw, 12px);
+  pointer-events: auto;
+}
+.guardian-controls button {
+  min-height: clamp(44px, 6cqw, 66px);
+  padding: .3em clamp(.32em, 1.4cqw, 1.15em);
+  border: 2px solid #ffedbf;
+  background: #ffd07e;
+  color: #302547;
+  font-size: clamp(.75rem, 2.15cqw, 1.35rem);
+  touch-action: none;
+  user-select: none;
+}
+.guardian-controls button:active, .guardian-controls button[aria-pressed="true"] { background: #bdf3da; }
+.guardian-hint {
+  margin: 0;
+  max-width: 94%;
+  padding: .25em .7em;
+  border-radius: 9px;
+  background: #2d2248e8;
+  text-align: center;
+  font-size: clamp(.65rem, 1.65cqw, 1.05rem);
+}
+.guardian-reminder { outline: 2px solid #ffe4a4; }

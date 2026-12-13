@@ -14,6 +14,7 @@
     const advance = get('continue');
     const play = get('play');
     const restart = get('restart');
+    const autoStart = get('auto-start');
     const progress = get('progress');
     const sound = get('sound');
     const fullscreen = get('fullscreen');
@@ -25,6 +26,8 @@
     let lastCaption = null;
     let muted = false;
     let interaction = null;
+    let automatic = false;
+    const hasTasks = story.cues.some(cue => cue.action === 'custom' && cue.waitForCompletion);
     get('title').textContent = story.title;
     document.title = story.title + ' · Cartoon Engine';
     progress.max = story.duration;
@@ -45,12 +48,13 @@
       mode = next;
       interaction?.setActive(mode === 'playing');
       intro.hidden = mode !== 'ready' && mode !== 'ended';
+      autoStart.hidden = !hasTasks;
       advance.hidden = mode !== 'waiting';
       play.disabled = ['ready','waiting','ended'].includes(mode);
       restart.disabled = mode === 'ready';
       play.textContent = mode === 'playing' ? 'Ⅱ' : '▶';
       play.setAttribute('aria-label',mode === 'playing' ? 'Пауза' : 'Продовжити');
-      get('start').textContent = mode === 'ended' ? '↺  Дивитися ще' : '▶  Дивитися';
+      get('start').textContent = mode === 'ended' ? '↺  Переглянути ще раз' : '▶  Дивитися';
     }
     function halt(next) {
       if (frame !== null) cancelAnimationFrame(frame);
@@ -64,15 +68,32 @@
       frame = null;
       const elapsed = lastStamp === null ? 0 : Math.max(0,(stamp - lastStamp) / 1000);
       lastStamp = stamp;
-      const next = Math.min(time + elapsed,story.duration);
+      const dt = Math.min(elapsed,.05);
+      if (interaction?.blocking) {
+        if (interaction.update(dt) === true) {
+          time = interaction.end;
+          resetInteraction();
+        } else {
+          paint();
+          frame = requestAnimationFrame(step);
+          return;
+        }
+      }
+      let next = Math.min(time + elapsed,story.duration);
       while (cursor < story.cues.length && story.cues[cursor].at <= next) {
         const cue = story.cues[cursor++];
         if (cue.action === 'custom') {
           const start = Cartoon.scenes.get(cue.id).interact;
-          if (start && next < cue.at + cue.duration) {
+          if (start && (cue.waitForCompletion || next < cue.at + cue.duration)) {
             interaction?.dispose();
-            interaction = start(canvas, cue);
+            interaction = start(canvas, cue, {
+              playSound: audio.play,
+              isAutomatic: () => automatic,
+              setAutomatic: enabled => { automatic = enabled; }
+            });
             interaction.end = cue.at + cue.duration;
+            interaction.blocking = cue.waitForCompletion === true;
+            if (interaction.blocking) next = cue.at;
           }
         }
         if (cue.action === 'waitForTap') {
@@ -85,7 +106,7 @@
         if (cue.action === 'dialogue' && cue.speak) audio.speak(cue.text);
       }
       if (interaction && next >= interaction.end) resetInteraction();
-      interaction?.update(Math.min(elapsed, .05));
+      if (interaction && !interaction.blocking) interaction.update(dt);
       time = next;
       paint();
       if (time >= story.duration) halt('ended');
@@ -109,7 +130,8 @@
       interaction?.dispose();
       interaction = null;
     }
-    get('start').addEventListener('click',begin);
+    get('start').addEventListener('click',() => { automatic = false; begin(); });
+    autoStart.addEventListener('click',() => { automatic = true; begin(); });
     restart.addEventListener('click',begin);
     play.addEventListener('click',() => mode === 'playing' ? halt('paused') : resume());
     advance.addEventListener('click',resume);

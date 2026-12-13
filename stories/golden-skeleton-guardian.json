@@ -1,0 +1,681 @@
+{
+  "version": 1,
+  "id": "golden-skeleton-guardian",
+  "title": "Золотий Скелет Бог — захисник будинку",
+  "background": "guardianGarden",
+  "audio": {
+    "guardian-safe-uk": "assets/audio/guardian-safe-uk.wav",
+    "guardian-threat-uk": "assets/audio/guardian-threat-uk.wav",
+    "guardian-question-uk": "assets/audio/guardian-question-uk.wav",
+    "guardian-answer-uk": "assets/audio/guardian-answer-uk.wav",
+    "guardian-promise-uk": "assets/audio/guardian-promise-uk.wav",
+    "guardian-patrol-uk": "assets/audio/guardian-patrol-uk.wav",
+    "guardian-found-uk": "assets/audio/guardian-found-uk.wav",
+    "guardian-final-uk": "assets/audio/guardian-final-uk.wav",
+    "guardian-thanks-uk": "assets/audio/guardian-thanks-uk.wav"
+  },
+  "characters": [
+    {"id": "gold", "type": "guardianSkeleton", "x": -190, "y": 602, "variant": "gold", "scale": 1.11},
+    {
+      "id": "bones",
+      "type": "guardianSkeleton",
+      "x": 1440,
+      "y": 602,
+      "variant": "bone",
+      "direction": -1,
+      "visible": false
+    },
+    {"id": "letter", "type": "guardianLetter", "x": 1350, "y": 601, "heads": 1, "color": "#7c6284", "scale": 1.32, "visible": false},
+    {"id": "sun", "type": "gardenVisitor", "x": 1350, "y": 601, "variant": "sun", "scale": 1.12, "visible": false},
+    {"id": "double", "type": "guardianLetter", "x": 1350, "y": 601, "heads": 2, "color": "#62637d", "scale": 1.2, "visible": false},
+    {"id": "frost", "type": "guardianSkeleton", "x": 1350, "y": 602, "variant": "frost", "scale": 0.88, "visible": false},
+    {"id": "puff", "type": "gardenVisitor", "x": 1350, "y": 602, "variant": "puff", "direction": -1, "visible": false},
+    {
+      "id": "ada",
+      "type": "soupResident",
+      "x": 410,
+      "y": 506,
+      "color": "#61bfab",
+      "scale": 0.85,
+      "visible": false,
+      "zIndex": 4,
+      "state": "soupEat"
+    },
+    {
+      "id": "lev",
+      "type": "soupResident",
+      "x": 570,
+      "y": 506,
+      "color": "#e6a14e",
+      "scale": 0.85,
+      "visible": false,
+      "zIndex": 4,
+      "state": "soupEat"
+    },
+    {
+      "id": "mira",
+      "type": "soupResident",
+      "x": 730,
+      "y": 506,
+      "color": "#c985bd",
+      "scale": 0.85,
+      "visible": false,
+      "zIndex": 4,
+      "state": "soupEat"
+    }
+  ],
+  "timeline": [
+    {
+      "action": "sequence",
+      "actions": [
+        {
+          "action": "parallel",
+          "actions": [
+            {"action": "sound", "id": "guardianGardenTone"},
+            {"action": "camera", "duration": 2.25, "to": {"x": 392, "y": 420, "zoom": 1.41}}
+          ]
+        },
+        {
+          "action": "parallel",
+          "actions": [
+            {"action": "custom", "id": "guardianFade", "duration": 1.4},
+            {
+              "action": "sequence",
+              "actions": [
+                {"action": "wait", "duration": 0.7},
+                {"action": "background", "id": "guardianKitchen"},
+                {"action": "camera", "duration": 0, "to": {"x": 640, "y": 360, "zoom": 1.08}},
+                {"action": "set", "target": "ada", "values": {"visible": true}},
+                {"action": "set", "target": "lev", "values": {"visible": true}},
+                {"action": "set", "target": "mira", "values": {"visible": true}}
+              ]
+            }
+          ]
+        },
+        {
+          "action": "parallel",
+          "actions": [
+            {"action": "custom", "id": "soupTable", "duration": 6.2},
+            {"action": "animate", "target": "ada", "animation": "soupEat", "duration": 3.85},
+            {"action": "animate", "target": "lev", "animation": "soupEat", "duration": 3.85},
+            {"action": "animate", "target": "mira", "animation": "soupEat", "duration": 3.85},
+            {
+              "action": "sequence",
+              "actions": [
+                {"action": "wait", "duration": 2.35},
+                {
+                  "action": "repeat",
+                  "count": 3,
+                  "actions": [
+                    {
+                      "action": "parallel",
+                      "actions": [{"action": "sound", "id": "step"}, {"action": "camera", "shake": 10, "duration": 0.5}]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "action": "sequence",
+              "actions": [
+                {"action": "wait", "duration": 3.85},
+                {
+                  "action": "parallel",
+                  "actions": [
+                    {
+                      "action": "parallel",
+                      "actions": [
+                        {"action": "move", "target": "ada", "duration": 1.85, "to": {"x": 914}},
+                        {"action": "animate", "target": "ada", "animation": "walk", "duration": 1.85}
+                      ]
+                    },
+                    {
+                      "action": "parallel",
+                      "actions": [
+                        {"action": "move", "target": "lev", "duration": 1.85, "to": {"x": 983}},
+                        {"action": "animate", "target": "lev", "animation": "walk", "duration": 1.85}
+                      ]
+                    },
+                    {
+                      "action": "parallel",
+                      "actions": [
+                        {"action": "move", "target": "mira", "duration": 1.85, "to": {"x": 1052}},
+                        {"action": "animate", "target": "mira", "animation": "walk", "duration": 1.85}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "action": "sequence",
+              "actions": [
+                {"action": "wait", "duration": 4.7},
+                {"action": "camera", "duration": 1.5, "to": {"x": 807, "y": 337, "zoom": 1.12}}
+              ]
+            }
+          ]
+        },
+        {
+          "action": "parallel",
+          "actions": [
+            {"action": "custom", "id": "guardianFade", "duration": 1.2},
+            {
+              "action": "sequence",
+              "actions": [
+                {"action": "wait", "duration": 0.6},
+                {"action": "background", "id": "guardianGarden"},
+                {"action": "camera", "duration": 0, "to": {"x": 745, "y": 360, "zoom": 1}},
+                {"action": "set", "target": "ada", "values": {"x": 341, "y": 527, "scale": 0.24, "visible": true}},
+                {"action": "set", "target": "lev", "values": {"x": 378, "y": 527, "scale": 0.24, "visible": true}},
+                {"action": "set", "target": "mira", "values": {"x": 415, "y": 527, "scale": 0.24, "visible": true}},
+                {"action": "set", "target": "bones", "values": {"visible": true}}
+              ]
+            }
+          ]
+        },
+        {
+          "action": "parallel",
+          "actions": [
+            {
+              "action": "parallel",
+              "actions": [
+                {"action": "move", "target": "bones", "duration": 3.15, "to": {"x": 1030}},
+                {"action": "animate", "target": "bones", "animation": "walk", "duration": 3.15}
+              ]
+            },
+            {
+              "action": "repeat",
+              "count": 5,
+              "actions": [
+                {
+                  "action": "parallel",
+                  "actions": [{"action": "sound", "id": "step"}, {"action": "camera", "shake": 7, "duration": 0.63}]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "action": "parallel",
+          "actions": [
+            {"action": "sound", "id": "guardian-threat-uk"},
+            {"action": "dialogue", "target": "lev", "text": "Дивіться! Він хоче зруйнувати нашу хату!", "duration": 2.7},
+            {"action": "animate", "target": "lev", "animation": "talk", "duration": 2.7}
+          ]
+        },
+        {
+          "action": "parallel",
+          "actions": [
+            {"action": "animate", "target": "bones", "animation": "attack", "duration": 0.85},
+            {"action": "sound", "id": "hit"},
+            {"action": "effect", "id": "dust", "duration": 0.85, "x": 1030, "y": 605, "size": 120}
+          ]
+        }
+      ]
+    },
+    {
+      "action": "sequence",
+      "actions": [
+        {
+          "action": "parallel",
+          "actions": [
+            {"action": "camera", "duration": 2.65, "to": {"x": 590, "y": 353, "zoom": 0.93}},
+            {
+              "action": "parallel",
+              "actions": [
+                {"action": "move", "target": "gold", "duration": 2.65, "to": {"x": 240}},
+                {"action": "animate", "target": "gold", "animation": "walk", "duration": 2.65}
+              ]
+            },
+            {
+              "action": "repeat",
+              "count": 4,
+              "actions": [
+                {
+                  "action": "parallel",
+                  "actions": [{"action": "sound", "id": "step"}, {"action": "camera", "shake": 5, "duration": 0.64}]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "action": "parallel",
+          "actions": [
+            {"action": "animate", "target": "gold", "animation": "guardianBow", "duration": 1, "after": "guardianBow"},
+            {"action": "camera", "duration": 1, "to": {"x": 386, "y": 367, "zoom": 1.42}}
+          ]
+        },
+        {
+          "action": "parallel",
+          "actions": [
+            {"action": "sound", "id": "guardian-question-uk"},
+            {"action": "dialogue", "target": "gold", "text": "Що сталося?", "duration": 1.0},
+            {
+              "action": "animate",
+              "target": "gold",
+              "animation": "guardianWindowTalk",
+              "duration": 1.0,
+              "after": "guardianWindowTalk"
+            }
+          ]
+        },
+        {
+          "action": "parallel",
+          "actions": [
+            {"action": "sound", "id": "guardian-answer-uk"},
+            {"action": "dialogue", "target": "ada", "text": "Звичайний Скелет Бог прийшов руйнувати нашу хату!", "duration": 2.9},
+            {"action": "animate", "target": "ada", "animation": "talk", "duration": 2.9}
+          ]
+        },
+        {
+          "action": "parallel",
+          "actions": [
+            {"action": "sound", "id": "guardian-promise-uk"},
+            {"action": "dialogue", "target": "gold", "text": "Я вам допоможу! Я вас захищу. Все буде добре!", "duration": 3.7},
+            {
+              "action": "animate",
+              "target": "gold",
+              "animation": "guardianWindowTalk",
+              "duration": 3.7,
+              "after": "guardianWindowTalk"
+            }
+          ]
+        },
+        {"action": "animate", "target": "gold", "animation": "guardianStraighten", "duration": 1},
+        {
+          "action": "parallel",
+          "actions": [
+            {"action": "camera", "duration": 2.4, "to": {"x": 640, "y": 360, "zoom": 1}},
+            {
+              "action": "parallel",
+              "actions": [
+                {"action": "move", "target": "gold", "duration": 2.4, "to": {"x": 658}},
+                {"action": "animate", "target": "gold", "animation": "run", "duration": 2.4}
+              ]
+            },
+            {
+              "action": "repeat",
+              "count": 4,
+              "actions": [
+                {
+                  "action": "parallel",
+                  "actions": [{"action": "sound", "id": "step"}, {"action": "camera", "shake": 5, "duration": 0.57}]
+                }
+              ]
+            }
+          ]
+        },
+        {"action": "set", "target": "bones", "values": {"x": 986}}
+      ]
+    },
+    {
+      "action": "sequence",
+      "actions": [{"action": "custom", "id": "guardianTask", "duration": 1, "phase": "duel", "waitForCompletion": true}]
+    },
+    {
+      "action": "sequence",
+      "actions": [
+        {"action": "set", "target": "gold", "values": {"x": 658, "direction": 1}},
+        {
+          "action": "parallel",
+          "actions": [
+            {"action": "custom", "id": "guardianGate", "duration": 5.34},
+            {
+              "action": "sequence",
+              "actions": [
+                {
+                  "action": "parallel",
+                  "actions": [
+                    {"action": "animate", "target": "gold", "animation": "look", "duration": 0.85},
+                    {"action": "sound", "id": "mechanism"}
+                  ]
+                },
+                {"action": "set", "target": "gold", "values": {"direction": -1}},
+                {"action": "animate", "target": "gold", "animation": "look", "duration": 0.72},
+                {"action": "set", "target": "gold", "values": {"direction": 1}},
+                {"action": "animate", "target": "gold", "animation": "look", "duration": 0.69},
+                {
+                  "action": "parallel",
+                  "actions": [
+                    {"action": "sound", "id": "guardian-safe-uk"},
+                    {"action": "dialogue", "target": "gold", "text": "Тут нікому не зашкодить!", "duration": 1.5},
+                    {"action": "animate", "target": "gold", "animation": "talk", "duration": 1.5}
+                  ]
+                },
+                {
+                  "action": "parallel",
+                  "actions": [
+                    {"action": "sound", "id": "guardianScan"},
+                    {"action": "effect", "id": "glow", "duration": 1.2, "x": 972, "y": 325, "size": 475}
+                  ]
+                },
+                {
+                  "action": "parallel",
+                  "actions": [
+                    {"action": "sound", "id": "guardianBurst"},
+                    {"action": "camera", "shake": 19, "duration": 0.85},
+                    {"action": "effect", "id": "flash", "duration": 0.83, "x": 972, "y": 337, "size": 710},
+                    {"action": "effect", "id": "shockwave", "duration": 1.25, "x": 972, "y": 337, "size": 610},
+                    {"action": "effect", "id": "sparks", "duration": 1.64, "x": 972, "y": 337, "size": 450, "intensity": 2},
+                    {"action": "custom", "id": "guardianCloud", "duration": 2.6, "x": 972},
+                    {
+                      "action": "sequence",
+                      "actions": [
+                        {"action": "wait", "duration": 0.16},
+                        {
+                          "action": "parallel",
+                          "actions": [
+                            {"action": "sound", "id": "guardianBurst"},
+                            {"action": "effect", "id": "flash", "duration": 0.85, "x": 860, "y": 436, "size": 410},
+                            {"action": "effect", "id": "sparks", "duration": 1.65, "x": 860, "y": 436, "size": 350, "intensity": 2}
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "action": "sequence",
+                      "actions": [
+                        {"action": "wait", "duration": 0.34},
+                        {
+                          "action": "parallel",
+                          "actions": [
+                            {"action": "sound", "id": "guardianBurst"},
+                            {"action": "effect", "id": "flash", "duration": 0.85, "x": 1082, "y": 245, "size": 480},
+                            {"action": "effect", "id": "shockwave", "duration": 1.3, "x": 1082, "y": 245, "size": 510}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "action": "parallel",
+          "actions": [
+            {"action": "effect", "id": "glow", "duration": 1.5, "x": 658, "y": 335, "size": 215, "color": "#fff4a3"},
+            {"action": "effect", "id": "sparks", "duration": 1.5, "x": 658, "y": 335, "size": 139},
+            {"action": "sound", "id": "flash"}
+          ]
+        },
+        {"action": "set", "target": "bones", "values": {"x": 895}},
+        {"action": "custom", "id": "guardianTask", "duration": 1, "phase": "finish", "waitForCompletion": true},
+        {
+          "action": "parallel",
+          "actions": [
+            {"action": "animate", "target": "bones", "animation": "fall", "duration": 0.68},
+            {"action": "move", "target": "bones", "duration": 0.68, "to": {"rotation": 1.12, "x": 1003}},
+            {"action": "camera", "shake": 11, "duration": 0.68},
+            {"action": "sound", "id": "step"}
+          ]
+        },
+        {
+          "action": "parallel",
+          "actions": [
+            {"action": "animate", "target": "bones", "animation": "getUp", "duration": 0.66},
+            {"action": "move", "target": "bones", "duration": 0.66, "to": {"rotation": 0}}
+          ]
+        },
+        {"action": "set", "target": "bones", "values": {"direction": 1}},
+        {
+          "action": "parallel",
+          "actions": [
+            {"action": "move", "target": "bones", "duration": 1.7, "to": {"x": 1450}},
+            {"action": "animate", "target": "bones", "animation": "run", "duration": 1.7}
+          ]
+        },
+        {"action": "set", "target": "bones", "values": {"visible": false}}
+      ]
+    },
+    {
+      "action": "sequence",
+      "actions": [
+        {
+          "action": "parallel",
+          "actions": [
+            {"action": "sound", "id": "guardian-patrol-uk"},
+            {"action": "dialogue", "target": "gold", "text": "Я залишуся тут і пильнуватиму стежку.", "duration": 2.2},
+            {"action": "animate", "target": "gold", "animation": "talk", "duration": 2.2}
+          ]
+        },
+        {"action": "custom", "id": "guardianTask", "duration": 1, "phase": "patrol", "waitForCompletion": true},
+        {"action": "sound", "id": "guardianGardenTone"}
+      ]
+    },
+    {
+      "action": "sequence",
+      "actions": [
+        {"action": "set", "target": "gold", "values": {"x": 619, "direction": 1}},
+        {"action": "set", "target": "puff", "values": {"visible": true, "x": 1325, "opacity": 1}},
+        {
+          "action": "parallel",
+          "actions": [
+            {"action": "move", "target": "puff", "duration": 3.1, "to": {"x": 789}},
+            {"action": "animate", "target": "puff", "animation": "walk", "duration": 3.1}
+          ]
+        },
+        {
+          "action": "parallel",
+          "actions": [
+            {
+              "action": "parallel",
+              "actions": [
+                {"action": "sound", "id": "guardianBurst"},
+                {"action": "camera", "shake": 19, "duration": 0.85},
+                {"action": "effect", "id": "flash", "duration": 0.83, "x": 795, "y": 337, "size": 710},
+                {"action": "effect", "id": "shockwave", "duration": 1.25, "x": 795, "y": 337, "size": 610},
+                {"action": "effect", "id": "sparks", "duration": 1.64, "x": 795, "y": 337, "size": 450, "intensity": 2},
+                {"action": "custom", "id": "guardianCloud", "duration": 2.6, "x": 795}
+              ]
+            },
+            {
+              "action": "sequence",
+              "actions": [{"action": "wait", "duration": 0.62}, {"action": "set", "target": "puff", "values": {"opacity": 0, "x": 1004}}]
+            }
+          ]
+        },
+        {
+          "action": "parallel",
+          "actions": [
+            {"action": "animate", "target": "gold", "animation": "look", "duration": 1.25},
+            {"action": "effect", "id": "glow", "duration": 1.25, "x": 619, "y": 350, "size": 200, "color": "#fff4a3"}
+          ]
+        }
+      ]
+    },
+    {
+      "action": "sequence",
+      "actions": [
+        {"action": "custom", "id": "guardianTask", "duration": 1, "phase": "scan", "waitForCompletion": true},
+        {"action": "set", "target": "puff", "values": {"opacity": 1}},
+        {
+          "action": "parallel",
+          "actions": [
+            {"action": "sound", "id": "guardian-found-uk"},
+            {"action": "dialogue", "target": "gold", "text": "Я тебе бачу!", "duration": 1.1},
+            {"action": "animate", "target": "gold", "animation": "talk", "duration": 1.1}
+          ]
+        },
+        {"action": "animate", "target": "puff", "animation": "gardenFear", "duration": 0.75, "after": "gardenFear"},
+        {"action": "set", "target": "puff", "values": {"direction": 1}},
+        {
+          "action": "parallel",
+          "actions": [
+            {
+              "action": "parallel",
+              "actions": [
+                {"action": "move", "target": "puff", "duration": 1.22, "to": {"x": 1460}},
+                {"action": "animate", "target": "puff", "animation": "gardenFlee", "duration": 1.22}
+              ]
+            },
+            {"action": "effect", "id": "dust", "duration": 1.22, "x": 1030, "y": 590, "size": 180}
+          ]
+        },
+        {"action": "set", "target": "puff", "values": {"visible": false}}
+      ]
+    },
+    {
+      "action": "sequence",
+      "actions": [
+        {"action": "set", "target": "gold", "values": {"direction": -1}},
+        {
+          "action": "parallel",
+          "actions": [
+            {"action": "move", "target": "gold", "duration": 1.25, "to": {"x": 563}},
+            {"action": "animate", "target": "gold", "animation": "walk", "duration": 1.25}
+          ]
+        },
+        {
+          "action": "parallel",
+          "actions": [
+            {"action": "animate", "target": "gold", "animation": "guardianBow", "duration": 1, "after": "guardianBow"},
+            {"action": "camera", "duration": 1, "to": {"x": 421, "y": 381, "zoom": 1.36}}
+          ]
+        },
+        {
+          "action": "parallel",
+          "actions": [
+            {"action": "sound", "id": "guardian-final-uk"},
+            {"action": "dialogue", "target": "gold", "text": "Тепер ви в безпеці. Я охоронятиму вашу хату!", "duration": 3.2},
+            {
+              "action": "animate",
+              "target": "gold",
+              "animation": "guardianWindowTalk",
+              "duration": 3.2,
+              "after": "guardianWindowTalk"
+            }
+          ]
+        },
+        {
+          "action": "parallel",
+          "actions": [
+            {"action": "animate", "target": "gold", "animation": "guardianStraighten", "duration": 1},
+            {
+              "action": "parallel",
+              "actions": [
+                {"action": "custom", "id": "guardianFade", "duration": 1.2},
+                {
+                  "action": "sequence",
+                  "actions": [
+                    {"action": "wait", "duration": 0.6},
+                    {"action": "background", "id": "guardianKitchen"},
+                    {"action": "camera", "duration": 0, "to": {"x": 751, "y": 360, "zoom": 1.1}},
+                    {"action": "set", "target": "gold", "values": {"visible": false}},
+                    {"action": "set", "target": "ada", "values": {"x": 912, "y": 506, "scale": 0.85, "visible": true, "direction": -1}},
+                    {"action": "set", "target": "lev", "values": {"x": 982, "y": 506, "scale": 0.85, "visible": true, "direction": -1}},
+                    {"action": "set", "target": "mira", "values": {"x": 1052, "y": 506, "scale": 0.85, "visible": true, "direction": -1}}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "action": "parallel",
+          "actions": [
+            {"action": "custom", "id": "soupTable", "duration": 7},
+            {
+              "action": "sequence",
+              "actions": [
+                {
+                  "action": "parallel",
+                  "actions": [
+                    {"action": "sound", "id": "guardian-thanks-uk"},
+                    {"action": "dialogue", "target": "mira", "text": "Дякуємо, Золотий Скелете Боже!", "duration": 1.9},
+                    {"action": "animate", "target": "mira", "animation": "talk", "duration": 1.9}
+                  ]
+                },
+                {
+                  "action": "parallel",
+                  "actions": [
+                    {"action": "camera", "duration": 1.7, "to": {"x": 640, "y": 360, "zoom": 1.05}},
+                    {
+                      "action": "parallel",
+                      "actions": [
+                        {"action": "move", "target": "ada", "duration": 1.7, "to": {"x": 410}},
+                        {"action": "animate", "target": "ada", "animation": "walk", "duration": 1.7}
+                      ]
+                    },
+                    {
+                      "action": "parallel",
+                      "actions": [
+                        {"action": "move", "target": "lev", "duration": 1.7, "to": {"x": 570}},
+                        {"action": "animate", "target": "lev", "animation": "walk", "duration": 1.7}
+                      ]
+                    },
+                    {
+                      "action": "parallel",
+                      "actions": [
+                        {"action": "move", "target": "mira", "duration": 1.7, "to": {"x": 730}},
+                        {"action": "animate", "target": "mira", "animation": "walk", "duration": 1.7}
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "action": "parallel",
+                  "actions": [
+                    {"action": "animate", "target": "ada", "animation": "soupEat", "duration": 2.4, "after": "soupEat"},
+                    {"action": "animate", "target": "lev", "animation": "soupEat", "duration": 2.4, "after": "soupEat"},
+                    {"action": "animate", "target": "mira", "animation": "soupEat", "duration": 2.4, "after": "soupEat"}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "action": "parallel",
+          "actions": [
+            {"action": "custom", "id": "guardianFade", "duration": 1.2},
+            {
+              "action": "sequence",
+              "actions": [
+                {"action": "wait", "duration": 0.6},
+                {"action": "background", "id": "guardianGarden"},
+                {"action": "set", "target": "ada", "values": {"x": 341, "y": 527, "scale": 0.24, "visible": false}},
+                {"action": "set", "target": "lev", "values": {"x": 378, "y": 527, "scale": 0.24, "visible": false}},
+                {"action": "set", "target": "mira", "values": {"x": 415, "y": 527, "scale": 0.24, "visible": false}},
+                {"action": "camera", "duration": 0, "to": {"x": 430, "y": 378, "zoom": 1.25}},
+                {"action": "set", "target": "gold", "values": {"visible": true, "x": 571, "direction": 1}}
+              ]
+            }
+          ]
+        },
+        {
+          "action": "parallel",
+          "actions": [
+            {"action": "sound", "id": "guardianGardenTone"},
+            {"action": "camera", "duration": 3, "to": {"x": 640, "y": 360, "zoom": 0.9}},
+            {
+              "action": "parallel",
+              "actions": [
+                {"action": "move", "target": "gold", "duration": 3, "to": {"x": 951}},
+                {"action": "animate", "target": "gold", "animation": "walk", "duration": 3}
+              ]
+            }
+          ]
+        },
+        {"action": "set", "target": "gold", "values": {"direction": -1}},
+        {
+          "action": "parallel",
+          "actions": [
+            {"action": "custom", "id": "guardianEnd", "duration": 4.2},
+            {
+              "action": "parallel",
+              "actions": [
+                {"action": "move", "target": "gold", "duration": 4.15, "to": {"x": 570}},
+                {"action": "animate", "target": "gold", "animation": "walk", "duration": 4.15}
+              ]
+            }
+          ]
+        },
+        {"action": "end"}
+      ]
+    }
+  ]
+}
