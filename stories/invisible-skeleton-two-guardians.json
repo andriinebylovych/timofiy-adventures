@@ -4,6 +4,7 @@
   "title": "Невидимий скелет і два захисники",
   "background": "guardianKitchen",
   "audio": {
+    "two-guardians-nobody-uk": "assets/audio/two-guardians-nobody-uk.wav",
     "two-guardians-help-uk": "assets/audio/two-guardians-help-uk.wav",
     "two-guardians-surprise-uk": "assets/audio/two-guardians-surprise-uk.wav",
     "two-guardians-gold-uk": "assets/audio/two-guardians-gold-uk.wav",
@@ -87,7 +88,7 @@
   "timeline": [
     {"action": "sequence", "actions": [
       {"action": "parallel", "actions": [
-        {"action": "custom", "id": "soupTable", "duration": 6.4, "meal": "pasta", "lastServing": false},
+        {"action": "custom", "id": "soupTable", "duration": 5.2, "meal": "pasta", "lastServing": false},
         {"action": "sequence", "actions": [
           {"action": "parallel", "actions": [
             {"action": "animate", "target": "ada", "animation": "soupEat", "duration": 3.2},
@@ -106,32 +107,24 @@
               ]}
             ]},
             {"action": "sequence", "actions": [
-              {"action": "wait", "duration": 0.3},
-              {"action": "sequence", "actions": [
-                {"action": "set", "target": "ada", "values": {"direction": 1}},
-                {"action": "set", "target": "lev", "values": {"direction": 1}},
-                {"action": "set", "target": "mira", "values": {"direction": 1}},
+              {"action": "set", "target": "ada", "values": {"direction": 1}},
+              {"action": "set", "target": "lev", "values": {"direction": 1}},
+              {"action": "set", "target": "mira", "values": {"direction": 1}},
+              {"action": "parallel", "actions": [
                 {"action": "parallel", "actions": [
-                  {"action": "parallel", "actions": [
-                    {"action": "move", "target": "ada", "duration": 1.5, "to": {"x": 912, "y": 490}},
-                    {"action": "animate", "target": "ada", "animation": "walk", "duration": 1.5}
-                  ]},
-                  {"action": "parallel", "actions": [
-                    {"action": "move", "target": "lev", "duration": 1.5, "to": {"x": 978, "y": 490}},
-                    {"action": "animate", "target": "lev", "animation": "walk", "duration": 1.5}
-                  ]},
-                  {"action": "parallel", "actions": [
-                    {"action": "move", "target": "mira", "duration": 1.5, "to": {"x": 1044, "y": 490}},
-                    {"action": "animate", "target": "mira", "animation": "walk", "duration": 1.5}
-                  ]}
+                  {"action": "move", "target": "ada", "duration": 1.8, "to": {"x": 921, "y": 490}},
+                  {"action": "animate", "target": "ada", "animation": "walk", "duration": 1.8}
+                ]},
+                {"action": "parallel", "actions": [
+                  {"action": "move", "target": "lev", "duration": 1.8, "to": {"x": 989, "y": 490}},
+                  {"action": "animate", "target": "lev", "animation": "walk", "duration": 1.8}
+                ]},
+                {"action": "parallel", "actions": [
+                  {"action": "move", "target": "mira", "duration": 1.8, "to": {"x": 1057, "y": 490}},
+                  {"action": "animate", "target": "mira", "animation": "walk", "duration": 1.8}
                 ]}
               ]}
             ]}
-          ]},
-          {"action": "parallel", "actions": [
-            {"action": "animate", "target": "ada", "animation": "look", "duration": 1.4},
-            {"action": "animate", "target": "lev", "animation": "look", "duration": 1.4},
-            {"action": "animate", "target": "mira", "animation": "look", "duration": 1.4}
           ]}
         ]}
       ]},
@@ -141,52 +134,92 @@
           {"action": "wait", "duration": 0.4},
           {"action": "background", "id": "guardianGarden"},
           {"action": "sequence", "actions": [
-            {"action": "set", "target": "ada", "values": {"x": 347, "y": 522, "scale": 0.25, "direction": 1}},
-            {"action": "set", "target": "lev", "values": {"x": 377, "y": 522, "scale": 0.25, "direction": 1}},
-            {"action": "set", "target": "mira", "values": {"x": 408, "y": 522, "scale": 0.25, "direction": 1}}
+            {"action": "set", "target": "ada", "values": {"x": 202, "y": 609, "scale": 0.3, "direction": 1}},
+            {"action": "set", "target": "lev", "values": {"x": 222, "y": 609, "scale": 0.3, "direction": 1}},
+            {"action": "set", "target": "mira", "values": {"x": 242, "y": 609, "scale": 0.3, "direction": 1}}
           ]},
           {"action": "set", "target": "bones", "values": {"visible": true}}
         ]}
       ]},
       {"action": "parallel", "actions": [
-        {"action": "parallel", "actions": [
-          {"action": "move", "target": "bones", "duration": 1.71, "to": {"x": 833}},
-          {"action": "animate", "target": "bones", "animation": "walk", "duration": 1.71}
-        ]},
-        {"action": "repeat", "count": 3, "actions": [
+        {"action": "sequence", "actions": [
+          {"action": "set", "target": "ada", "values": {"direction": 1}},
+          {"action": "set", "target": "lev", "values": {"direction": 1}},
+          {"action": "set", "target": "mira", "values": {"direction": 1}},
           {"action": "parallel", "actions": [
-            {"action": "sound", "id": "guardianStomp"},
-            {"action": "camera", "shake": 5, "duration": 0.57}
+            {"action": "parallel", "actions": [
+              {"action": "move", "target": "ada", "duration": 1.2, "to": {"x": 319, "scale": 0.55}},
+              {"action": "animate", "target": "ada", "animation": "walk", "duration": 1.2}
+            ]},
+            {"action": "parallel", "actions": [
+              {"action": "move", "target": "lev", "duration": 1.2, "to": {"x": 377, "scale": 0.55}},
+              {"action": "animate", "target": "lev", "animation": "walk", "duration": 1.2}
+            ]},
+            {"action": "parallel", "actions": [
+              {"action": "move", "target": "mira", "duration": 1.2, "to": {"x": 435, "scale": 0.55}},
+              {"action": "animate", "target": "mira", "animation": "walk", "duration": 1.2}
+            ]}
+          ]}
+        ]},
+        {"action": "parallel", "actions": [
+          {"action": "parallel", "actions": [
+            {"action": "move", "target": "bones", "duration": 1.71, "to": {"x": 833}},
+            {"action": "animate", "target": "bones", "animation": "walk", "duration": 1.71}
+          ]},
+          {"action": "repeat", "count": 3, "actions": [
+            {"action": "parallel", "actions": [
+              {"action": "sound", "id": "guardianStomp"},
+              {"action": "camera", "shake": 5, "duration": 0.57}
+            ]}
           ]}
         ]}
       ]},
       {"action": "parallel", "actions": [
-        {"action": "move", "target": "bones", "duration": 0.85, "to": {"opacity": 1}},
-        {"action": "sound", "id": "flash"},
-        {"action": "effect", "id": "glow", "duration": 0.85, "x": 833, "y": 354, "size": 180}
+        {"action": "animate", "target": "ada", "animation": "look", "duration": 1.2},
+        {"action": "animate", "target": "lev", "animation": "look", "duration": 1.2},
+        {"action": "animate", "target": "mira", "animation": "look", "duration": 1.2}
       ]},
       {"action": "parallel", "actions": [
-        {"action": "sound", "id": "two-guardians-surprise-uk"},
-        {"action": "dialogue", "target": "bones", "text": "Як вони мене побачили? Я ж мав бути невидимим!", "duration": 3.0},
-        {"action": "animate", "target": "bones", "animation": "talk", "duration": 3.0}
-      ]}
-    ]},
-    {"action": "sequence", "actions": [
+        {"action": "sound", "id": "two-guardians-nobody-uk"},
+        {"action": "dialogue", "target": "ada", "text": "Ми нікого не бачимо.", "duration": 1.3},
+        {"action": "animate", "target": "ada", "animation": "talk", "duration": 1.3}
+      ]},
+      {"action": "sequence", "actions": [
+        {"action": "set", "target": "ada", "values": {"direction": -1}},
+        {"action": "set", "target": "lev", "values": {"direction": -1}},
+        {"action": "set", "target": "mira", "values": {"direction": -1}},
+        {"action": "parallel", "actions": [
+          {"action": "parallel", "actions": [
+            {"action": "move", "target": "ada", "duration": 1.15, "to": {"x": 202, "scale": 0.3}},
+            {"action": "animate", "target": "ada", "animation": "walk", "duration": 1.15}
+          ]},
+          {"action": "parallel", "actions": [
+            {"action": "move", "target": "lev", "duration": 1.15, "to": {"x": 222, "scale": 0.3}},
+            {"action": "animate", "target": "lev", "animation": "walk", "duration": 1.15}
+          ]},
+          {"action": "parallel", "actions": [
+            {"action": "move", "target": "mira", "duration": 1.15, "to": {"x": 242, "scale": 0.3}},
+            {"action": "animate", "target": "mira", "animation": "walk", "duration": 1.15}
+          ]}
+        ]}
+      ]},
       {"action": "parallel", "actions": [
         {"action": "custom", "id": "guardianFade", "duration": 0.8},
         {"action": "sequence", "actions": [
           {"action": "wait", "duration": 0.4},
           {"action": "background", "id": "guardianKitchen"},
           {"action": "sequence", "actions": [
-            {"action": "set", "target": "ada", "values": {"x": 912, "y": 490, "scale": 0.85, "direction": -1}},
-            {"action": "set", "target": "lev", "values": {"x": 978, "y": 490, "scale": 0.85, "direction": -1}},
-            {"action": "set", "target": "mira", "values": {"x": 1044, "y": 490, "scale": 0.85, "direction": -1}}
+            {"action": "set", "target": "ada", "values": {"x": 921, "y": 490, "scale": 0.85, "direction": -1}},
+            {"action": "set", "target": "lev", "values": {"x": 989, "y": 490, "scale": 0.85, "direction": -1}},
+            {"action": "set", "target": "mira", "values": {"x": 1057, "y": 490, "scale": 0.85, "direction": -1}}
           ]},
           {"action": "set", "target": "bones", "values": {"visible": false}}
         ]}
-      ]},
+      ]}
+    ]},
+    {"action": "sequence", "actions": [
       {"action": "parallel", "actions": [
-        {"action": "custom", "id": "soupTable", "duration": 5, "meal": "pasta", "lastServing": false},
+        {"action": "custom", "id": "soupTable", "duration": 7.5, "meal": "pasta", "lastServing": false},
         {"action": "sequence", "actions": [
           {"action": "sequence", "actions": [
             {"action": "set", "target": "ada", "values": {"direction": -1}},
@@ -194,35 +227,51 @@
             {"action": "set", "target": "mira", "values": {"direction": -1}},
             {"action": "parallel", "actions": [
               {"action": "parallel", "actions": [
-                {"action": "move", "target": "ada", "duration": 1.7, "to": {"x": 410, "y": 505}},
-                {"action": "animate", "target": "ada", "animation": "walk", "duration": 1.7}
+                {"action": "move", "target": "ada", "duration": 1.6, "to": {"x": 410, "y": 505}},
+                {"action": "animate", "target": "ada", "animation": "walk", "duration": 1.6}
               ]},
               {"action": "parallel", "actions": [
-                {"action": "move", "target": "lev", "duration": 1.7, "to": {"x": 570, "y": 505}},
-                {"action": "animate", "target": "lev", "animation": "walk", "duration": 1.7}
+                {"action": "move", "target": "lev", "duration": 1.6, "to": {"x": 570, "y": 505}},
+                {"action": "animate", "target": "lev", "animation": "walk", "duration": 1.6}
               ]},
               {"action": "parallel", "actions": [
-                {"action": "move", "target": "mira", "duration": 1.7, "to": {"x": 730, "y": 505}},
-                {"action": "animate", "target": "mira", "animation": "walk", "duration": 1.7}
+                {"action": "move", "target": "mira", "duration": 1.6, "to": {"x": 730, "y": 505}},
+                {"action": "animate", "target": "mira", "animation": "walk", "duration": 1.6}
               ]}
             ]}
           ]},
           {"action": "parallel", "actions": [
-            {"action": "parallel", "actions": [
-              {"action": "animate", "target": "ada", "animation": "soupEat", "duration": 3.2},
-              {"action": "animate", "target": "lev", "animation": "soupEat", "duration": 3.2},
-              {"action": "animate", "target": "mira", "animation": "soupEat", "duration": 3.2},
-              {"action": "repeat", "count": 4, "actions": [
-                {"action": "sound", "id": "guardianFork"},
-                {"action": "wait", "duration": 0.8}
+            {"action": "animate", "target": "ada", "animation": "soupEat", "duration": 3.2},
+            {"action": "animate", "target": "lev", "animation": "soupEat", "duration": 3.2},
+            {"action": "animate", "target": "mira", "animation": "soupEat", "duration": 3.2},
+            {"action": "repeat", "count": 4, "actions": [
+              {"action": "sound", "id": "guardianFork"},
+              {"action": "wait", "duration": 0.8}
+            ]}
+          ]},
+          {"action": "parallel", "actions": [
+            {"action": "repeat", "count": 3, "actions": [
+              {"action": "parallel", "actions": [
+                {"action": "sound", "id": "guardianStomp"},
+                {"action": "camera", "shake": 5, "duration": 0.57}
               ]}
             ]},
             {"action": "sequence", "actions": [
-              {"action": "wait", "duration": 0.8},
-              {"action": "repeat", "count": 4, "actions": [
+              {"action": "set", "target": "ada", "values": {"direction": 1}},
+              {"action": "set", "target": "lev", "values": {"direction": 1}},
+              {"action": "set", "target": "mira", "values": {"direction": 1}},
+              {"action": "parallel", "actions": [
                 {"action": "parallel", "actions": [
-                  {"action": "sound", "id": "guardianStomp"},
-                  {"action": "camera", "shake": 5, "duration": 0.57}
+                  {"action": "move", "target": "ada", "duration": 1.8, "to": {"x": 921, "y": 490}},
+                  {"action": "animate", "target": "ada", "animation": "walk", "duration": 1.8}
+                ]},
+                {"action": "parallel", "actions": [
+                  {"action": "move", "target": "lev", "duration": 1.8, "to": {"x": 989, "y": 490}},
+                  {"action": "animate", "target": "lev", "animation": "walk", "duration": 1.8}
+                ]},
+                {"action": "parallel", "actions": [
+                  {"action": "move", "target": "mira", "duration": 1.8, "to": {"x": 1057, "y": 490}},
+                  {"action": "animate", "target": "mira", "animation": "walk", "duration": 1.8}
                 ]}
               ]}
             ]}
@@ -235,25 +284,86 @@
           {"action": "wait", "duration": 0.4},
           {"action": "background", "id": "guardianGarden"},
           {"action": "sequence", "actions": [
-            {"action": "set", "target": "ada", "values": {"x": 347, "y": 522, "scale": 0.25, "direction": 1}},
-            {"action": "set", "target": "lev", "values": {"x": 377, "y": 522, "scale": 0.25, "direction": 1}},
-            {"action": "set", "target": "mira", "values": {"x": 408, "y": 522, "scale": 0.25, "direction": 1}}
+            {"action": "set", "target": "ada", "values": {"x": 202, "y": 609, "scale": 0.3, "direction": 1}},
+            {"action": "set", "target": "lev", "values": {"x": 222, "y": 609, "scale": 0.3, "direction": 1}},
+            {"action": "set", "target": "mira", "values": {"x": 242, "y": 609, "scale": 0.3, "direction": 1}}
           ]},
-          {"action": "set", "target": "bones", "values": {"visible": true, "direction": 1}}
+          {"action": "set", "target": "bones", "values": {"visible": true}}
         ]}
       ]},
-      {"action": "sound", "id": "guardianFork"},
-      {"action": "wait", "duration": 0.35},
+      {"action": "sequence", "actions": [
+        {"action": "parallel", "actions": [
+          {"action": "move", "target": "bones", "duration": 0.85, "to": {"opacity": 1}},
+          {"action": "sound", "id": "flash"},
+          {"action": "effect", "id": "glow", "duration": 0.85, "x": 833, "y": 354, "size": 180}
+        ]},
+        {"action": "sequence", "actions": [
+          {"action": "set", "target": "ada", "values": {"direction": 1}},
+          {"action": "set", "target": "lev", "values": {"direction": 1}},
+          {"action": "set", "target": "mira", "values": {"direction": 1}},
+          {"action": "parallel", "actions": [
+            {"action": "parallel", "actions": [
+              {"action": "move", "target": "ada", "duration": 1.2, "to": {"x": 319, "scale": 0.55}},
+              {"action": "animate", "target": "ada", "animation": "walk", "duration": 1.2}
+            ]},
+            {"action": "parallel", "actions": [
+              {"action": "move", "target": "lev", "duration": 1.2, "to": {"x": 377, "scale": 0.55}},
+              {"action": "animate", "target": "lev", "animation": "walk", "duration": 1.2}
+            ]},
+            {"action": "parallel", "actions": [
+              {"action": "move", "target": "mira", "duration": 1.2, "to": {"x": 435, "scale": 0.55}},
+              {"action": "animate", "target": "mira", "animation": "walk", "duration": 1.2}
+            ]}
+          ]}
+        ]},
+        {"action": "parallel", "actions": [
+          {"action": "animate", "target": "ada", "animation": "look", "duration": 1.2},
+          {"action": "animate", "target": "lev", "animation": "look", "duration": 1.2},
+          {"action": "animate", "target": "mira", "animation": "look", "duration": 1.2}
+        ]},
+        {"action": "parallel", "actions": [
+          {"action": "sound", "id": "two-guardians-surprise-uk"},
+          {"action": "dialogue", "target": "bones", "text": "Як вони мене побачили? Я ж мав бути невидимим!", "duration": 3.0},
+          {"action": "animate", "target": "bones", "animation": "talk", "duration": 3.0}
+        ]}
+      ]},
+      {"action": "set", "target": "bones", "values": {"direction": 1}},
       {"action": "parallel", "actions": [
         {"action": "parallel", "actions": [
-          {"action": "move", "target": "bones", "duration": 1.71, "to": {"x": 986}},
-          {"action": "animate", "target": "bones", "animation": "walk", "duration": 1.71}
-        ]},
-        {"action": "move", "target": "bones", "duration": 1.35, "to": {"opacity": 0}},
-        {"action": "repeat", "count": 3, "actions": [
           {"action": "parallel", "actions": [
-            {"action": "sound", "id": "guardianStomp"},
-            {"action": "camera", "shake": 5, "duration": 0.57}
+            {"action": "move", "target": "bones", "duration": 1.71, "to": {"x": 986}},
+            {"action": "animate", "target": "bones", "animation": "walk", "duration": 1.71}
+          ]},
+          {"action": "move", "target": "bones", "duration": 1.35, "to": {"opacity": 0}},
+          {"action": "repeat", "count": 3, "actions": [
+            {"action": "parallel", "actions": [
+              {"action": "sound", "id": "guardianStomp"},
+              {"action": "camera", "shake": 5, "duration": 0.57}
+            ]}
+          ]}
+        ]},
+        {"action": "parallel", "actions": [
+          {"action": "animate", "target": "ada", "animation": "look", "duration": 1.2},
+          {"action": "animate", "target": "lev", "animation": "look", "duration": 1.2},
+          {"action": "animate", "target": "mira", "animation": "look", "duration": 1.2}
+        ]}
+      ]},
+      {"action": "sequence", "actions": [
+        {"action": "set", "target": "ada", "values": {"direction": -1}},
+        {"action": "set", "target": "lev", "values": {"direction": -1}},
+        {"action": "set", "target": "mira", "values": {"direction": -1}},
+        {"action": "parallel", "actions": [
+          {"action": "parallel", "actions": [
+            {"action": "move", "target": "ada", "duration": 1.15, "to": {"x": 202, "scale": 0.3}},
+            {"action": "animate", "target": "ada", "animation": "walk", "duration": 1.15}
+          ]},
+          {"action": "parallel", "actions": [
+            {"action": "move", "target": "lev", "duration": 1.15, "to": {"x": 222, "scale": 0.3}},
+            {"action": "animate", "target": "lev", "animation": "walk", "duration": 1.15}
+          ]},
+          {"action": "parallel", "actions": [
+            {"action": "move", "target": "mira", "duration": 1.15, "to": {"x": 242, "scale": 0.3}},
+            {"action": "animate", "target": "mira", "animation": "walk", "duration": 1.15}
           ]}
         ]}
       ]},
@@ -271,17 +381,8 @@
         ]}
       ]},
       {"action": "parallel", "actions": [
-        {"action": "custom", "id": "soupTable", "duration": 4.79, "meal": "pasta", "lastServing": false},
+        {"action": "custom", "id": "soupTable", "duration": 3.65, "meal": "pasta", "lastServing": false},
         {"action": "sequence", "actions": [
-          {"action": "parallel", "actions": [
-            {"action": "repeat", "count": 2, "actions": [
-              {"action": "parallel", "actions": [
-                {"action": "sound", "id": "guardianStomp"},
-                {"action": "camera", "shake": 5, "duration": 0.57}
-              ]}
-            ]},
-            {"action": "animate", "target": "ada", "animation": "look", "duration": 1.14}
-          ]},
           {"action": "parallel", "actions": [
             {"action": "sound", "id": "guardianPhone"},
             {"action": "custom", "id": "guardianCall", "duration": 1.15, "x": 440, "y": 397}
