@@ -8,11 +8,18 @@
     '#ad6f3a': '#cdbba2', '#804421': '#726958', '#724023': '#675951'
   };
   const goldRoof = { '#ee8050': '#ffd66e', '#ad4228': '#b67327', '#a4492b': '#8a5126', '#ad492b': '#a06427', '#8e412b': '#754824', '#f39b67': '#fff0a0' };
+  const silverRig = {
+    '#663c27': '#3c4c63', '#ad733e': '#879caf', '#d09a61': '#d1e0ee',
+    '#cd995e': '#c9dbed', '#79401f': '#53657d', '#c48950': '#a8bfd3',
+    '#ad6f3a': '#859ab0', '#804421': '#53657d', '#724023': '#475a73',
+    '#ee8050': '#bbccdd', '#ad4228': '#63768e', '#a4492b': '#475a73',
+    '#ad492b': '#70859f', '#8e412b': '#44536a', '#f39b67': '#f3faff'
+  };
   const reference = {};
   if (typeof Image !== 'undefined') {
-    for (const variant of ['gold','bone']) {
+    for (const variant of ['gold','bone','silver']) {
       reference[variant] = Object.fromEntries(Object.entries(Cartoon.guardianRigArt).map(([name,part]) => {
-        const colors = name === 'cottage' ? (variant === 'gold' ? goldRoof : {}) : variant === 'bone' ? ivory : {};
+        const colors = variant === 'silver' ? silverRig : name === 'cottage' ? (variant === 'gold' ? goldRoof : {}) : variant === 'bone' ? ivory : {};
         const image = new Image();
         image.src = 'data:image/svg+xml,' + encodeURIComponent(part.svg.replace(/#[0-9a-f]{6}/gi,color => colors[color] ?? color));
         return [name,{ image, box: part.box }];
@@ -22,7 +29,8 @@
 
   function drawReference(ctx,parts,actor,time) {
     const { pose, variant } = actor;
-    const gold = variant === 'gold';
+    const silver = variant === 'silver';
+    const armored = variant === 'gold' || silver;
     function part(name,x,y,angle = 0) {
       const { image, box } = parts[name];
       ctx.save();
@@ -34,7 +42,11 @@
     ctx.scale(.61,.61);
     const hip = -268;
     const bow = pose.bow ?? pose.lean;
-    const armor = gradient(ctx,-90,-190,90,-26,['#fff1aa','#eeaf43','#a75b24','#865029']);
+    const trim = silver ? '#53657d' : '#784d2d';
+    const highlight = silver ? '#eefaff' : '#ffe7a0';
+    const armor = gradient(ctx,-90,-190,90,-26,silver
+      ? ['#f3faff','#c7daed','#7d96af','#526277']
+      : ['#fff1aa','#eeaf43','#a75b24','#865029']);
     function leg(side) {
       const stride = side * pose.stride * .58;
       const knee = .12 + Math.max(0,stride) * .68;
@@ -42,19 +54,19 @@
       ctx.translate(side * 28,hip);
       ctx.rotate(stride - knee / 2);
       part('thigh',0,0);
-      if (gold) {
-        rounded(ctx,-28,12,56,89,16,armor,'#784d2d');
-        rounded(ctx,-16,21,9,61,4,'#ffe7a0');
+      if (armored) {
+        rounded(ctx,-28,12,56,89,16,armor,trim);
+        rounded(ctx,-16,21,9,61,4,highlight);
       }
       ctx.translate(0,116);
       ctx.rotate(knee);
       part('shin',0,0);
-      if (gold) rounded(ctx,-24,2,48,77,15,armor,'#784d2d');
+      if (armored) rounded(ctx,-24,2,48,77,15,armor,trim);
       ctx.translate(0,126);
       part('foot',0,0,-stride-knee/2);
-      if (gold) {
+      if (armored) {
         ctx.rotate(-stride-knee/2);
-        rounded(ctx,-16,1,65,24,10,armor,'#784d2d');
+        rounded(ctx,-16,1,65,24,10,armor,trim);
       }
       ctx.restore();
     }
@@ -65,11 +77,11 @@
       ctx.translate(side * 66,-192);
       ctx.rotate(swing);
       part('upper-arm',0,0);
-      if (gold) rounded(ctx,-27,6,54,69,18,armor,'#784d2d');
+      if (armored) rounded(ctx,-27,6,54,69,18,armor,trim);
       ctx.translate(0,100);
       ctx.rotate(elbow);
       part('forearm',0,0);
-      if (gold) rounded(ctx,-29,8,58,88,16,armor,'#784d2d');
+      if (armored) rounded(ctx,-29,8,58,88,16,armor,trim);
       part('hand',0,108,Math.PI);
       ctx.restore();
     }
@@ -80,16 +92,17 @@
     ctx.rotate(bow);
     arm(-1);
     part('torso',0,-192);
-    if (gold) {
-      rounded(ctx,-110,-218,65,66,22,armor,'#885425');
-      rounded(ctx,45,-218,65,66,22,armor,'#885425');
-      rounded(ctx,-74,-181,148,91,25,armor,'#885425');
-      rounded(ctx,-54,-101,108,21,8,'#b97b30','#885425');
-      rounded(ctx,-52,-75,104,20,7,armor,'#885425');
-      rounded(ctx,-46,-51,92,18,7,armor,'#885425');
-      ellipse(ctx,0,-146,20,22,'#9b602d');
-      ellipse(ctx,0,-147,13,15,'#fff2a3');
-      ellipse(ctx,-24,-166,20,3,'#fff6c28c');
+    if (armored) {
+      const chestTrim = silver ? trim : '#885425';
+      rounded(ctx,-110,-218,65,66,22,armor,chestTrim);
+      rounded(ctx,45,-218,65,66,22,armor,chestTrim);
+      rounded(ctx,-74,-181,148,91,25,armor,chestTrim);
+      rounded(ctx,-54,-101,108,21,8,silver ? '#95adc5' : '#b97b30',chestTrim);
+      rounded(ctx,-52,-75,104,20,7,armor,chestTrim);
+      rounded(ctx,-46,-51,92,18,7,armor,chestTrim);
+      ellipse(ctx,0,-146,20,22,silver ? trim : '#9b602d');
+      ellipse(ctx,0,-147,13,15,silver ? '#e3f9ff' : '#fff2a3');
+      ellipse(ctx,-24,-166,20,3,silver ? '#f0faff8c' : '#fff6c28c');
     }
     arm(1);
     ctx.translate(0,-201);
@@ -97,8 +110,8 @@
     part('cottage',0,0);
     for (const side of [-1,1]) {
       const x = side * 81;
-      const eye = gold ? '#fff284' : '#ff9175';
-      if (!gold) {
+      const eye = armored ? (silver ? '#aeeeff' : '#fff284') : '#ff9175';
+      if (!armored) {
         ctx.save();
         ctx.translate(x,-102);
         ctx.rotate(side * -.28);
@@ -106,10 +119,10 @@
         ctx.restore();
       }
       ctx.shadowColor = eye;
-      ctx.shadowBlur = gold ? 18 : 5;
+      ctx.shadowBlur = armored ? 18 : 5;
       ellipse(ctx,x,-96,11,8,eye);
       ctx.shadowBlur = 0;
-      ellipse(ctx,x + pose.head * 17,-96,4,5,gold ? '#ad6f29' : '#5e293c');
+      ellipse(ctx,x + pose.head * 17,-96,4,5,armored ? (silver ? trim : '#ad6f29') : '#5e293c');
     }
   }
 
@@ -131,12 +144,13 @@
         drawReference(ctx,parts,actor,time);
         return;
       }
-      const gold = variant === 'gold';
+      const silver = variant === 'silver';
+      const gold = variant === 'gold' || silver;
       const frost = variant === 'frost';
       const bone = frost ? '#acd9f3' : '#eee0c8';
-      const metal = gradient(ctx,-64,-110,64,0,['#fff3ab','#fbc253','#a75b26']);
+      const metal = gradient(ctx,-64,-110,64,0,silver ? ['#f3faff','#c7daed','#617b98'] : ['#fff3ab','#fbc253','#a75b26']);
       const armor = gold ? metal : bone;
-      const eye = gold ? '#fff27a' : frost ? '#5dfce4' : '#ff907b';
+      const eye = gold ? (silver ? '#aeeeff' : '#fff27a') : frost ? '#5dfce4' : '#ff907b';
       for (const side of [-1,1]) {
         limb(ctx,side * 38,-198,side * pose.stride,179,gold ? 36 : 23,armor,(c,y) => {
           rounded(c,-24,y-4,55,24,10,armor,'#342843');
@@ -148,8 +162,8 @@
       rounded(ctx,-49,-17,98,33,12,armor,'#342843');
       if (gold) {
         rounded(ctx,-69,-149,138,128,30,metal,'#50344b');
-        ellipse(ctx,0,-88,28,30,'#9e592f');
-        ellipse(ctx,0,-90,19,21,'#fff4a4');
+        ellipse(ctx,0,-88,28,30,silver ? '#53657d' : '#9e592f');
+        ellipse(ctx,0,-90,19,21,silver ? '#e3f9ff' : '#fff4a4');
         ctx.fillStyle = '#ffffffa0';
         ctx.fillRect(-44,-127,10,83);
       } else {
@@ -165,7 +179,7 @@
       ctx.rotate(pose.head - (pose.bow ?? 0) * .72);
       ctx.scale(1 - Math.abs(pose.head) * .25,1);
       if (gold || frost) {
-        ctx.fillStyle = gold ? '#e7a33b' : '#6698ca';
+        ctx.fillStyle = gold ? (silver ? '#a1b9d1' : '#e7a33b') : '#6698ca';
         ctx.beginPath();
         ctx.moveTo(-65,-5); ctx.lineTo(-68,-93); ctx.lineTo(-34,-70);
         ctx.lineTo(0,-105); ctx.lineTo(33,-70); ctx.lineTo(66,-94);
@@ -198,7 +212,11 @@
         ellipse(c,0,y,8,8,'#f4bb94');
         if (seated > .5) {
           rounded(c,-2,y,4,19,2,'#b8dbdf');
-          ellipse(c,0,y + 19,6,8,'#e8fbf8');
+          if (actor.variant === 'pasta') {
+            for (const x of [-4,0,4]) rounded(c,x-1,y+13,2,9,1,'#e8fbf8');
+          } else {
+            ellipse(c,0,y + 19,6,8,'#e8fbf8');
+          }
         }
       });
       ctx.translate(0,-105);

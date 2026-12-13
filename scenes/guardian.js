@@ -13,6 +13,7 @@
   ];
   const instructions = {
     duel: 'Стань між хатою та велетнем. Відбий удар або створи ворота.',
+    defense: 'Підійди ближче й натисни «Удар» (пробіл).',
     finish: 'Натисни «Удар», щоб прогнати велетня.',
     patrol: 'Патрулюй стежку та зустрічай гостей, поки вони не дісталися хати.',
     scan: 'Увімкни сканер. Спрямуй промінь дотиком, стрілками ↑ ↓ або кнопками прицілу.'
@@ -87,6 +88,9 @@
     let aimPointer = null;
     let ending = 0;
     let hitX = 900;
+    let hits = 0;
+    let enemyOpacity = 1;
+    let enemyStepAt = 0;
 
     const clearInput = () => { held.clear(); aimPointer = null; };
     function button(symbol,label,action,hold = false) {
@@ -116,6 +120,24 @@
     function strike() {
       if (attack > 0) return;
       attack = .65;
+      if (phase === 'defense') {
+        if (enemyOpacity < .65 || enemyX - heroX > 232) {
+          player.playSound('energy');
+          return;
+        }
+        hits++;
+        enemyX += 57;
+        enemyAttack = 0;
+        enemyTimer = age + 1.25;
+        hitX = (heroX + enemyX) / 2;
+        impact = .52;
+        player.playSound('hit');
+        if (hits === 3) {
+          retreat = .001;
+          player.playSound('flash');
+        }
+        return;
+      }
       player.playSound('hit');
       if (phase === 'finish') return;
       if (Math.abs(enemyX - heroX) < 235) {
@@ -127,7 +149,7 @@
 
     function input(action) {
       lastInput = age;
-      if (ending) return;
+      if (ending || retreat && phase === 'defense') return;
       if (action === 'left' || action === 'right') {
         facing = action === 'right' ? 1 : -1;
         heroX = clamp(heroX + facing * 16,560,1055);
@@ -151,7 +173,7 @@
       button('→','Рух праворуч','right',true);
       Object.assign(bindings,{ ArrowLeft: 'left', ArrowRight: 'right' });
     }
-    if (phase === 'duel' || phase === 'finish') {
+    if (phase === 'duel' || phase === 'finish' || phase === 'defense') {
       button('✦ Удар','Удар','hit');
       Object.assign(bindings,{ ' ': 'hit' });
     }
@@ -225,6 +247,37 @@
       }
     }
 
+    function updateDefense(dt) {
+      if (retreat) {
+        retreat += dt;
+        enemyX += 350 * dt;
+        enemyOpacity = 1 - curve(clamp((retreat - .25) / .8));
+        heroX = mix(heroX,658,clamp(dt * 7));
+        facing = 1;
+        return retreat >= 1.1;
+      }
+      enemyOpacity = cue.invisible ? curve(clamp(.46 + Math.cos(age * 2.2))) : 1;
+      enemyX = Math.max(heroX + 147,enemyX - (cue.invisible ? 115 : 91) * dt);
+      if (age >= enemyStepAt) {
+        enemyStepAt = age + .57;
+        player.playSound('guardianStomp');
+      }
+      if (enemyAttack > 0) {
+        enemyAttack = Math.max(0,enemyAttack - dt);
+        if (enemyAttack <= .3 && enemyAttack + dt > .3 && enemyX - heroX < 216) {
+          heroX = Math.max(560,heroX - 50);
+          hitX = heroX + 105;
+          impact = .52;
+          player.playSound('hit');
+        }
+      } else if (age >= enemyTimer && enemyX - heroX < 215 && enemyOpacity > .65) {
+        enemyAttack = .74;
+        enemyTimer = age + 2.1;
+      }
+      if (player.isAutomatic() && enemyX - heroX <= 232 && enemyOpacity >= .65) strike();
+      return false;
+    }
+
     function updatePatrol(dt) {
       const wave = waves[waveIndex];
       waveAge += dt;
@@ -294,9 +347,13 @@
           horizontal = Math.abs(826 - heroX) > 15 ? Math.sign(826 - heroX) : 0;
         }
         if (phase === 'duel' && player.isAutomatic() && age < 1.8) horizontal = 1;
+        if (phase === 'defense') {
+          if (player.isAutomatic() && enemyX - heroX > 212) horizontal = 1;
+          if (retreat) horizontal = 0;
+        }
         if (horizontal) {
           facing = horizontal;
-          heroX = clamp(heroX + horizontal * dt * 265,560,1055);
+          heroX = clamp(heroX + horizontal * dt * 265,560,phase === 'defense' ? Math.min(1055,enemyX - 147) : 1055);
         }
         moving = Boolean(horizontal);
         if (moving && age >= stepAt) {
@@ -305,6 +362,7 @@
         }
         aim = clamp(aim + (Number(directions.includes('down')) - Number(directions.includes('up'))) * dt, -.12,1.55);
         if (phase === 'duel') updateDuel(dt);
+        if (phase === 'defense' && updateDefense(dt)) return true;
         if (phase === 'finish' && player.isAutomatic() && age > .9 && !attack) strike();
         if (phase === 'finish' && attack > 0 && attack <= .3) {
           ending = .35;
@@ -314,7 +372,9 @@
         if (phase === 'patrol') updatePatrol(dt);
         if (phase === 'scan') updateScan(dt);
         const wave = waves[waveIndex];
-        const message = player.isAutomatic() ? 'Автоматичний перегляд' :
+        const message = phase === 'defense' ?
+          (retreat ? 'Хату врятовано!' : `${cue.invisible && enemyOpacity < .65 ? 'Прислухайся до кроків. Зачекай, поки скелет з’явиться.' : instructions.defense} Влучання: ${hits}/3.`) :
+          player.isAutomatic() ? 'Автоматичний перегляд' :
           age - lastInput > 5 ? instructions[phase] :
           phase === 'patrol' && wave ? wave.name :
           phase === 'scan' && scanner ? 'Наведи промінь на невидимого гостя' : instructions[phase];
@@ -324,8 +384,9 @@
         return false;
       },
       apply(state) {
-        const hero = state.actors.find(actor => actor.id === 'gold');
-        const enemyId = phase === 'scan' ? 'puff' : phase === 'patrol' ? waves[waveIndex]?.id : 'bones';
+        const hero = state.actors.find(actor => actor.id === (phase === 'defense' ? cue.hero : 'gold'));
+        const enemyId = phase === 'defense' ? cue.enemy :
+          phase === 'scan' ? 'puff' : phase === 'patrol' ? waves[waveIndex]?.id : 'bones';
         const enemy = state.actors.find(actor => actor.id === enemyId);
         const clip = state.custom.find(item => item.id === cue.id && item.at === cue.at);
         const action = attack ? pose('attack',.65 - attack,.65) : moving ? pose('walk',age) : pose('idle',age);
@@ -335,6 +396,11 @@
         if (phase === 'duel' || phase === 'finish') {
           enemy.x = phase === 'finish' ? 895 : enemyX;
           Object.assign(enemy.pose,enemyAttack ? pose('attack',.74 - enemyAttack,.74) : pose('walk',age));
+        }
+        if (phase === 'defense') {
+          const enemyPose = retreat ? 'run' : enemyAttack ? 'attack' : 'walk';
+          Object.assign(enemy,{ x: enemyX, opacity: enemyOpacity, direction: retreat ? 1 : -1 });
+          Object.assign(enemy.pose,pose(enemyPose,enemyAttack && !retreat ? .74 - enemyAttack : age,.74));
         }
         if (phase === 'patrol' && enemy) {
           const wave = waves[waveIndex];
@@ -433,4 +499,16 @@
   Cartoon.sounds.add('guardianBurst',[[132,28,.72,'triangle',.57],[370,52,.36,'sawtooth',.17],[810,170,.2,'triangle',.17,.04]]);
   Cartoon.sounds.add('guardianScan',[[410,840,.36,'sine',.23],[820,540,.47,'sine',.19,.23]]);
   Cartoon.sounds.add('guardianGardenTone',[[392,392,1.18,'sine',.075],[494,494,1.3,'sine',.065,.38],[587,587,1.45,'sine',.06,.76]]);
+  Cartoon.sounds.add('guardianStomp',[[112,35,.24,'triangle',.72],[75,28,.16,'sine',.6,.035]]);
+  Cartoon.sounds.add('guardianPhone',[[440,440,.25,'sine',.2],[520,520,.25,'sine',.16],
+    [440,440,.25,'sine',.2,.62],[520,520,.25,'sine',.16,.62]]);
+  Cartoon.sounds.add('guardianFork',[[940,735,.09,'sine',.17],[1210,980,.08,'triangle',.11,.14]]);
+
+  Cartoon.scenes.add('guardianCall',(ctx,cue) => {
+    ctx.translate(cue.x,cue.y);
+    ctx.rotate(.22);
+    rounded(ctx,-9,-16,18,32,4,'#3d3559','#ffe0a7');
+    rounded(ctx,-6,-11,12,19,2,'#a8efdd');
+    ellipse(ctx,0,12,2,2,'#ffe0a7');
+  });
 })();

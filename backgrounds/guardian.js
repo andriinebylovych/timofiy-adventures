@@ -105,6 +105,17 @@
       ellipse(ctx,x,481,30,12,'#73475f');
       ellipse(ctx,x,475,30,11,'#fff0bd');
       ellipse(ctx,x,476,21,7,'#df913c');
+      if (cue.meal === 'pasta') {
+        ctx.lineWidth = 2.4;
+        ctx.strokeStyle = '#ffe2a0';
+        for (let noodle = 0; noodle < (cue.lastServing ? 3 : 6); noodle++) {
+          const offset = noodle * 3;
+          ctx.beginPath();
+          ctx.moveTo(x - 12 + offset,475 - noodle % 2 * 3);
+          ctx.bezierCurveTo(x - 17 + offset,467,x - 3 + offset,483,x + offset,474);
+          ctx.stroke();
+        }
+      }
       for (let index = 0; index < 3; index++) {
         ellipse(ctx,x - 10 + index * 10 + Math.sin(cue.age * 2 + index) * 4,457 - index * 6,3,8,'#fff1d17a');
       }
