@@ -4,6 +4,7 @@
   "title": "Золотий Скелет Бог — захисник будинку",
   "background": "guardianGarden",
   "audio": {
+    "guardian-armor-uk": "assets/audio/guardian-armor-uk.wav",
     "guardian-safe-uk": "assets/audio/guardian-safe-uk.wav",
     "guardian-threat-uk": "assets/audio/guardian-threat-uk.wav",
     "guardian-question-uk": "assets/audio/guardian-question-uk.wav",
@@ -402,6 +403,13 @@
             {"action": "sound", "id": "flash"}
           ]
         },
+        {
+          "action": "parallel",
+          "actions": [
+            {"action": "sound", "id": "guardian-armor-uk"},
+            {"action": "dialogue", "target": "gold", "text": "Моя броня мене захистила!", "duration": 1.6}
+          ]
+        },
         {"action": "set", "target": "bones", "values": {"x": 895}},
         {"action": "custom", "id": "guardianTask", "duration": 1, "phase": "finish", "waitForCompletion": true},
         {
@@ -483,6 +491,13 @@
           "actions": [
             {"action": "animate", "target": "gold", "animation": "look", "duration": 1.25},
             {"action": "effect", "id": "glow", "duration": 1.25, "x": 619, "y": 350, "size": 200, "color": "#fff4a3"}
+          ]
+        },
+        {
+          "action": "parallel",
+          "actions": [
+            {"action": "sound", "id": "guardian-armor-uk"},
+            {"action": "dialogue", "target": "gold", "text": "Моя броня мене захистила!", "duration": 1.6}
           ]
         }
       ]
