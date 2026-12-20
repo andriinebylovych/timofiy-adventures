@@ -97,3 +97,65 @@ header:has(.catalog-link) .brand { visibility: hidden; flex: 1; min-width: 0; }
   font-size: clamp(.65rem, 1.65cqw, 1.05rem);
 }
 .guardian-reminder { outline: 2px solid #ffe4a4; }
+
+.cosmic-mode { width: min(98vw, 1280px, calc((100dvh - 51px) * 16 / 9)); }
+.cosmic-mode header { min-height: 48px; }
+.cosmic-mode header:not(:has(.catalog-link)), .cosmic-mode header > :not(.catalog-link),
+.cosmic-mode footer, .cosmic-mode .intro { display: none; }
+.cosmic-mode .screen { width: 100%; background: #0e1630; border: 1px solid #779af558; }
+.cosmic-mode .screen > canvas { touch-action: none; user-select: none; }
+.cosmic-mode .screen > canvas:focus { outline: none; }
+.cosmic-mode .cosmic-menu { min-height: min(515px, calc(100dvh - 50px)); }
+.cosmic-mode:fullscreen { width: min(100vw, calc((100dvh - 48px) * 16 / 9)); }
+.cosmic-hud { position: absolute; inset: 0; pointer-events: none; color: #f7fbff; }
+.cosmic-tools { position: absolute; top: 8px; right: 8px; display: flex; gap: 4px; z-index: 2; }
+.cosmic-tools button, .cosmic-pilot button { pointer-events: auto; touch-action: none; padding: 0; font-size: 1.2rem; }
+.cosmic-tools button { background: #1b254aef; }
+.cosmic-readout, .cosmic-boss {
+  position: absolute; top: 9px; display: grid; gap: 3px; padding: .3rem .6rem;
+  background: #121936ed; border: 1px solid #c6d8ff49; border-radius: 10px; font-size: clamp(.7rem, 2cqw, 1rem);
+}
+.cosmic-readout { left: 8px; }
+.cosmic-boss { left: 50%; transform: translateX(-50%); top: 65px; text-align: center; }
+.cosmic-hud progress { width: min(26cqw, 145px); height: .55rem; accent-color: #69f8dd; }
+.cosmic-boss progress { accent-color: #ff9b8d; }
+.cosmic-notice {
+  position: absolute; top: 35%; left: 50%; transform: translateX(-50%);
+  max-width: 90%; padding: .25em .75em; text-align: center; border-radius: 16px;
+  background: #211a4dde; color: #fef0ae; font-size: clamp(.85rem, 4cqw, 2rem); font-weight: 900;
+}
+.cosmic-pilots { position: absolute; inset: auto 8px 6px; display: flex; justify-content: space-between; }
+.cosmic-pilot { display: flex; flex-direction: column; align-items: center; color: #ffacb3; font-weight: 900; text-shadow: 0 2px #291b46; }
+.cosmic-pilot button {
+  width: clamp(48px, 7cqw, 82px); height: clamp(44px, 7cqw, 74px); border: 2px solid #bad7ff;
+  background: linear-gradient(to top, #527cb5 var(--charge), #202b4a var(--charge)); opacity: 1;
+}
+.cosmic-hearts { white-space: pre; text-align: center; line-height: 1; font-size: clamp(.85rem, 2.3cqw, 1.2rem); }
+.cosmic-abilities { display: flex; align-items: center; gap: 4px; }
+.cosmic-pilot .cosmic-laser { width: auto; padding-inline: .55rem; font-size: clamp(.72rem, 2cqw, 1rem); }
+.cosmic-pilot button:not(:disabled) { border-color: #fce4a5; }
+.cosmic-panel {
+  position: absolute; inset: 0; overflow: auto; display: flex; flex-direction: column;
+  justify-content: safe center; align-items: center; gap: .6rem; padding: 50px 9px 10px;
+  background: radial-gradient(ellipse at 50% 40%, #423b77ed, #111633f7 75%); color: #f8f5ff;
+}
+.cosmic-panel h1, .cosmic-panel h2 { margin: 0; max-width: none; text-align: center; color: #fff0bb; }
+.cosmic-panel h2 { font-size: clamp(1.2rem, 5.4cqw, 3.2rem); }
+.cosmic-panel p { margin: 0; }
+.cosmic-row, .cosmic-choices { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; text-align: center; }
+.cosmic-choices { width: 100%; gap: .6rem 1rem; }
+.cosmic-panel button { background: #273864; color: #faf5ff; border: 2px solid transparent; padding: .25rem .7rem; }
+.cosmic-panel button[aria-pressed="true"] { background: #475887; border-color: #8ff8e5; }
+.cosmic-panel .cosmic-primary { background: #ffda86; color: #27204a; }
+.cosmic-hero { width: clamp(114px, 19cqw, 174px); border-radius: 14px; display: grid; justify-items: center; align-content: start; }
+.cosmic-hero canvas { width: 82px; height: auto; }
+@media (orientation: portrait) {
+  .cosmic-mode, .cosmic-mode:fullscreen { width: 98vw; }
+  .cosmic-mode .screen:not(.cosmic-menu) { aspect-ratio: auto; height: max(280px, 55vw); }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  .cosmic-panel { gap: 4px; padding-top: 10px; padding-right: 110px; padding-left: 110px; }
+  .cosmic-hero canvas { width: 49px; }
+  .cosmic-choices { gap: 4px; }
+  .cosmic-panel button { font-size: .8rem; }
+}

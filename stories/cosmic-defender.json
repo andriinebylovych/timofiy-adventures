@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "id": "cosmic-defender",
+  "title": "Космічний захисник",
+  "background": "starflight",
+  "characters": [],
+  "timeline": [
+    {"action": "custom", "id": "cosmicDefender", "duration": 1, "waitForCompletion": true}
+  ]
+}

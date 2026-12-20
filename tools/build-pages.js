@@ -7,6 +7,7 @@ const { renderStory } = require('./export');
 
 const artwork = {
   'transformer-01': { icon: '🤖', theme: 'city' },
+  'cosmic-defender': { icon: '🌠', theme: 'space', interactive: true, game: true },
   'space-escape-f': { icon: '🚀', theme: 'space', interactive: true },
   'golden-skeleton-guardian': { icon: '🛡️', interactive: true },
   'invisible-skeleton-two-guardians': { icon: '⚔️', interactive: true }
@@ -26,13 +27,13 @@ if (!stories.length || new Set(stories.map(story => story.id)).size !== stories.
 }
 
 const cards = stories.map(story => {
-  const { icon = '🎬', theme = '', interactive = false } = artwork[story.id] ?? {};
+  const { icon = '🎬', theme = '', interactive = false, game = false } = artwork[story.id] ?? {};
   const title = escapeHtml(story.title);
   return `        <li>
           <a class="card ${theme}" href="./films/${story.id}.html">
             <span class="art" aria-hidden="true">${icon}</span>
             <span class="card-title">${title}</span>
-            <span class="launch">${interactive ? '▶ Дивитися й грати' : '▶ Дивитися'}</span>
+            <span class="launch">${game ? '▶ Грати' : interactive ? '▶ Дивитися й грати' : '▶ Дивитися'}</span>
           </a>
         </li>`;
 });

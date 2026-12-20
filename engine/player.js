@@ -29,6 +29,8 @@
     let automatic = false;
     let resumeAfterSeek = null;
     const hasTasks = story.cues.some(cue => cue.action === 'custom' && cue.waitForCompletion);
+    const launchInPlace = story.cues.some(cue => cue.action === 'custom' &&
+      Cartoon.scenes.get(cue.id).launchInPlace);
     get('title').textContent = story.title;
     document.title = story.title + ' · Cartoon Engine';
     progress.max = story.duration;
@@ -69,6 +71,7 @@
       resetInteraction();
       interaction = Cartoon.scenes.get(cue.id).interact(canvas,cue,{
         playSound: audio.play,
+        unlockAudio: audio.unlock,
         isAutomatic: () => automatic,
         setAutomatic: enabled => { automatic = enabled; }
       });
@@ -187,12 +190,15 @@
       }
     });
     document.addEventListener('visibilitychange',() => {
-      if (document.hidden && mode === 'playing') halt('paused');
+      if (!launchInPlace && document.hidden && mode === 'playing') halt('paused');
     });
     if (globalThis.ResizeObserver) new ResizeObserver(paint).observe(document.querySelector('canvas'));
     else window.addEventListener('resize',paint);
     controls('ready');
-    paint();
+    if (launchInPlace) {
+      controls('playing');
+      step(performance.now());
+    } else paint();
   } catch (error) {
     const notice = get('error');
     notice.textContent = 'Не вдалося відкрити мультфільм: ' + error.message;
