@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "language": "uk-UA",
+  "recordings_included": false,
+  "delivery_note_uk": "Це тексти та правила відтворення. Голосові WAV ще не записані. Не завантажувати expected_file, доки asset_available=false.",
+  "direction_uk": "Дружній спокійно-героїчний тон, чітка природна українська, без крику. Один диктор, орієнтовно 1–2,5 с на фразу.",
+  "provider_order": [
+    "embedded_recording_if_available",
+    "local_ukrainian_system_voice",
+    "caption_and_sfx"
+  ],
+  "scheduler": {
+    "max_simultaneous_voice": 1,
+    "global_min_start_interval_ms": 6000,
+    "low_priority_queue_size": 0,
+    "important_may_preempt_lower_priority": true,
+    "cancel_on_pause_hidden_menu_or_new_run": true,
+    "drop_stale_events": true,
+    "scope_note_uk": "scope_key утворює ключ дедуплікації з id події проходження, боса, порталу або транзакції. Обмеження повтору min_interval_ms перевіряється додатково; глобальна пауза 6 с пропускається тільки для важливого переходу."
+  },
+  "lines": [
+    {
+      "id": "game_start",
+      "text": "Пілоте, вирушаймо!",
+      "lang": "uk-UA",
+      "priority": 55,
+      "min_interval_ms": 60000,
+      "once_per_scope": true,
+      "scope_key": "run",
+      "important_transition": false,
+      "expected_file": "audio/voice/game_start.wav",
+      "asset_available": false
+    },
+    {
+      "id": "laser_unlock",
+      "text": "Суперлазер відкрито!",
+      "lang": "uk-UA",
+      "priority": 70,
+      "min_interval_ms": 60000,
+      "once_per_scope": true,
+      "scope_key": "run",
+      "important_transition": false,
+      "expected_file": "audio/voice/laser_unlock.wav",
+      "asset_available": false
+    },
+    {
+      "id": "laser_ready",
+      "text": "Лазер готовий!",
+      "lang": "uk-UA",
+      "priority": 35,
+      "min_interval_ms": 40000,
+      "once_per_scope": true,
+      "scope_key": "ready_transition_with_charge",
+      "important_transition": false,
+      "expected_file": "audio/voice/laser_ready.wav",
+      "asset_available": false
+    },
+    {
+      "id": "boss_enter",
+      "text": "Увага, бос!",
+      "lang": "uk-UA",
+      "priority": 90,
+      "min_interval_ms": 6000,
+      "once_per_scope": true,
+      "scope_key": "boss_encounter",
+      "important_transition": true,
+      "expected_file": "audio/voice/boss_enter.wav",
+      "asset_available": false
+    },
+    {
+      "id": "boss_vulnerable",
+      "text": "Захист знято!",
+      "lang": "uk-UA",
+      "priority": 60,
+      "min_interval_ms": 20000,
+      "once_per_scope": true,
+      "scope_key": "vulnerability_cycle",
+      "important_transition": false,
+      "expected_file": "audio/voice/boss_vulnerable.wav",
+      "asset_available": false
+    },
+    {
+      "id": "portal_open",
+      "text": "Портал відкрито!",
+      "lang": "uk-UA",
+      "priority": 65,
+      "min_interval_ms": 20000,
+      "once_per_scope": true,
+      "scope_key": "portal_event",
+      "important_transition": false,
+      "expected_file": "audio/voice/portal_open.wav",
+      "asset_available": false
+    },
+    {
+      "id": "heal_awarded",
+      "text": "Здоров’я відновлено!",
+      "lang": "uk-UA",
+      "priority": 50,
+      "min_interval_ms": 12000,
+      "once_per_scope": true,
+      "scope_key": "reward_transaction",
+      "important_transition": false,
+      "expected_file": "audio/voice/heal_awarded.wav",
+      "asset_available": false
+    },
+    {
+      "id": "shield_awarded",
+      "text": "Щит готовий!",
+      "lang": "uk-UA",
+      "priority": 50,
+      "min_interval_ms": 12000,
+      "once_per_scope": true,
+      "scope_key": "reward_transaction",
+      "important_transition": false,
+      "expected_file": "audio/voice/shield_awarded.wav",
+      "asset_available": false
+    },
+    {
+      "id": "weapon_upgrade",
+      "text": "Зброю посилено!",
+      "lang": "uk-UA",
+      "priority": 30,
+      "min_interval_ms": 12000,
+      "once_per_scope": true,
+      "scope_key": "upgrade_transaction",
+      "important_transition": false,
+      "expected_file": "audio/voice/weapon_upgrade.wav",
+      "asset_available": false
+    },
+    {
+      "id": "boss_victory",
+      "text": "Чудова робота, пілоте!",
+      "lang": "uk-UA",
+      "priority": 100,
+      "min_interval_ms": 6000,
+      "once_per_scope": true,
+      "scope_key": "boss_encounter",
+      "important_transition": true,
+      "expected_file": "audio/voice/boss_victory.wav",
+      "asset_available": false
+    },
+    {
+      "id": "game_over",
+      "text": "Спробуймо ще раз!",
+      "lang": "uk-UA",
+      "priority": 100,
+      "min_interval_ms": 6000,
+      "once_per_scope": true,
+      "scope_key": "game_over_transition",
+      "important_transition": true,
+      "expected_file": "audio/voice/game_over.wav",
+      "asset_available": false
+    }
+  ]
+}

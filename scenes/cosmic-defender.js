@@ -1,8 +1,8 @@
 'use strict';
 
 (() => {
-  const { width,height,heroes,weapons,bosses,laserCooldown,maxHealth,level,defaults,readSave,save,battle } = Cartoon.cosmicCombat;
-  Cartoon.sounds.add('cosmicHit', [[240,128,.14,'sine',.26]]);
+  const { width,height,heroes,weapons,bosses,laserConfig,maxHealth,level,defaults,readSave,save,battle } = Cartoon.cosmicCombat;
+  const { modules,rewards,options,choose,combos,giant } = Cartoon.cosmicUpgrades;
 
   function draw(ctx,cue) {
     if (cue.game) Cartoon.cosmicArt.draw(ctx,cue.game);
@@ -17,7 +17,8 @@
     let storage;
     try { storage = window.localStorage; } catch { /* Optional. */ }
     let checkpoint = readSave(storage);
-    let muted = checkpoint?.muted ?? false;
+    let pending = null;
+    const settings = Cartoon.cosmicAudio.settings(storage,checkpoint?.muted);
     let selection = checkpoint?.heroes.slice() ?? [0];
     let game = null;
     let paused = false;
@@ -27,6 +28,10 @@
     const developer = new URLSearchParams(location.search).has('cosmic-dev');
     let debugStage = 0;
     let debugEnergy = 0;
+    let debugPhase = 0;
+    const debugModules = {};
+    let debugEncounter = 'boss';
+    let debugGiant = false;
 
     main.classList.add('cosmic-mode');
     canvas.tabIndex = 0;
@@ -46,21 +51,45 @@
     const button = (parent,label,action,className) => {
       const node = element('button',label,parent,className);
       node.type = 'button';
-      node.onclick = action;
+      node.onclick = () => { mixer.unlock(); mixer.emit('ui_click'); action(); };
       return node;
     };
     const toolbar = element('div','',hud,'cosmic-tools');
     const pauseButton = button(toolbar,'Ⅱ',() => setPause(true));
     pauseButton.setAttribute('aria-label','Пауза');
-    const sound = button(toolbar,'',() => {
-      muted = !muted;
-      unlockAudio();
-      if (checkpoint) {
-        checkpoint = { ...checkpoint, muted };
-        save(storage,checkpoint);
-      }
-      updateSound();
+    const audioCaption = element('output','',hud,'cosmic-voice-caption');
+    audioCaption.hidden = true;
+    const mixer = Cartoon.cosmicAudio.mixer(controls.audioAssets ?? {},settings,audioCaption);
+    const settingsPanel = element('div','',hud,'cosmic-settings');
+    settingsPanel.hidden = true;
+    const settingsButton = button(toolbar,'⚙',() => {
+      settingsPanel.hidden = !settingsPanel.hidden;
+      settingsButton.setAttribute('aria-expanded',String(!settingsPanel.hidden));
     });
+    settingsButton.setAttribute('aria-label','Налаштування');
+    settingsButton.setAttribute('aria-expanded','false');
+    function configure() {
+      if (game) game.state.autoLaser = settings.auto;
+      try { storage.setItem('cosmic-settings-v1',JSON.stringify(settings)); } catch { /* Optional. */ }
+      mixer.update();
+    }
+    for (const [key,title] of [['auto','Автолазер'],['effects','Звуки'],['voice','Голос']]) {
+      const row = element('label','',settingsPanel);
+      const toggle = element('input','',row);
+      toggle.type = 'checkbox';
+      toggle.checked = settings[key];
+      element('span',title,row);
+      on(toggle,'change',() => { settings[key] = toggle.checked; configure(); });
+      if (key === 'auto') continue;
+      const volumeKey = key === 'effects' ? 'fxVolume' : 'voiceVolume';
+      const volume = element('input','',row);
+      volume.type = 'range';
+      volume.max = 1;
+      volume.step = .05;
+      volume.value = settings[volumeKey];
+      volume.setAttribute('aria-label',title+': гучність');
+      on(volume,'input',() => { settings[volumeKey] = Number(volume.value); configure(); });
+    }
     const full = button(toolbar,'⛶',async () => {
       try {
         if (document.fullscreenElement) await document.exitFullscreen();
@@ -72,11 +101,26 @@
     full.setAttribute('aria-label','Повний екран');
     const readout = element('div','',hud,'cosmic-readout');
     const weaponText = element('strong','',readout);
+    const laserStatus = element('small','',readout);
+    const laserTime = element('span','',readout,'cosmic-laser-ring');
+    laserTime.setAttribute('role','progressbar');
+    laserTime.setAttribute('aria-label','Готовність лазера');
+    const supportStatus = element('small','',readout);
     const weaponBar = element('progress','',readout);
     weaponBar.setAttribute('aria-label','Енергія до наступного рівня зброї');
+    const moduleRow = element('div','',readout,'cosmic-module-row');
+    const moduleIcons = Object.entries(modules).map(([id,spec]) => {
+      const item = element('span',spec.icon,moduleRow);
+      item.title = spec.name;
+      return [id,spec.icon,item];
+    });
+    const giantBar = element('progress','',readout,'cosmic-giant');
+    giantBar.max = giant.duration;
+    giantBar.setAttribute('aria-label','Час гігантської сили');
     const bossReadout = element('div','',hud,'cosmic-boss');
     const bossName = element('strong','',bossReadout);
-    const bossBar = element('progress','',bossReadout);
+    const bossMeter = element('div','',bossReadout,'cosmic-boss-meter');
+    const bossBar = element('progress','',bossMeter);
     bossBar.setAttribute('aria-label','Здоров’я боса');
     const notice = element('div','',hud,'cosmic-notice');
     const pilotHud = element('div','',hud,'cosmic-pilots');
@@ -89,29 +133,24 @@
         if (!paused) game?.superpower(index);
       });
       const laser = button(actions,'✦ Лазер',() => {
-        if (!paused) game?.fireLaser(index);
+        if (!paused && game?.fireLaser(index)) saveLive();
       },'cosmic-laser');
       laser.setAttribute('aria-label','Суперлазер: Гравець '+(index+1));
       return { card,hp,power,laser };
     });
 
-    function updateSound() {
-      sound.textContent = muted ? '🔇' : '🔊';
-      sound.setAttribute('aria-label',muted ? 'Увімкнути звук' : 'Вимкнути звук');
-      sound.setAttribute('aria-pressed',String(!muted));
+    function supplies(state) {
+      return {laserCharges:state.laserCharges,laserDelay:state.laserDelay,
+        support:state.support,supportShield:state.supportShield,legacyOverflow:state.legacyOverflow};
     }
 
-    function unlockAudio() {
-      if (!muted) {
-        try { controls.unlockAudio(); } catch { /* Audio is optional. */ }
-      }
+    function saveLive() {
+      if (!game || !checkpoint || pending || debugRun || game.state.status !== 'fight') return;
+      const state = game.state;
+      checkpoint = { ...checkpoint,...supplies(state),energy:state.energy,score:state.score,
+        activeTime:state.activeTime,giantAt:state.giantAt,health:state.players.map(pilot => pilot.hp),claimed:[...game.claimed] };
+      save(storage,checkpoint);
     }
-
-    const audio = id => {
-      if (!muted) {
-        try { controls.playSound(id); } catch { /* Audio is optional. */ }
-      }
-    };
 
     function clearInput() {
       for (const pointer of touches.keys()) {
@@ -122,22 +161,30 @@
     }
 
     function start(data,persist = true) {
-      unlockAudio();
+      mixer.stop();
+      mixer.unlock();
+      settingsPanel.hidden = true;
       debugRun = !persist;
+      pending = null;
       clearInput();
       if (persist) {
-        checkpoint = { ...data, muted };
+        const { boost,newCombo,...persistent } = data;
+        checkpoint = { ...persistent };
         save(storage,checkpoint);
       }
       selection = data.heroes.slice();
-      game = battle(data,audio);
+      game = battle({...data,autoLaser:settings.auto},mixer.emit);
+      if (!data.activeTime) mixer.emit('game_start');
       paused = false;
       renderedStatus = '';
       renderPanel();
     }
 
     function showMenu() {
+      saveLive();
+      mixer.stop();
       clearInput();
+      pending = null;
       game = null;
       paused = false;
       renderPanel();
@@ -147,12 +194,15 @@
       if (game?.state.status !== 'fight') return;
       clearInput();
       paused = value;
-      if (!paused) unlockAudio();
+      if (paused) { saveLive(); mixer.stop(); }
+      else mixer.unlock();
       renderPanel();
     }
 
     function menu() {
       element('h1','Космічний захисник',panel);
+      const voiceNote = element('small','Голос залежить від українського голосу на пристрої.',panel);
+      voiceNote.className = 'cosmic-voice-note';
       const modes = element('div','',panel,'cosmic-row');
       [1,2].forEach(count => {
         const mode = button(modes,count === 1 ? '👤 Один гравець' : '👥 Двоє гравців',() => {
@@ -195,26 +245,83 @@
         weapons.forEach((weapon,index) => { element('option','Зброя '+(index+1),energy).value = weapon.energy; });
         energy.value = debugEnergy;
         energy.onchange = () => { debugEnergy = Number(energy.value); };
+        const phase = element('select','',debug);
+        phase.setAttribute('aria-label','Фаза');
+        [0,1,2].forEach(i => { element('option','Фаза '+(i+1),phase).value = i; });
+        phase.value = debugPhase;
+        phase.onchange = () => { debugPhase = Number(phase.value); };
+        for (const [id,spec] of Object.entries(modules)) {
+          const control = element('select','',debug);
+          control.setAttribute('aria-label',spec.name);
+          for (const rank of [0,1,2,3]) element('option',spec.icon+' '+rank,control).value = rank;
+          control.value = debugModules[id] ?? 0;
+          control.onchange = () => { debugModules[id] = Number(control.value); };
+        }
+        const encounter = element('select','',debug);
+        encounter.setAttribute('aria-label','Подія');
+        for (const [id,label] of Object.entries({boss:'Бос',shield:'Захисник',portal:'Портал',wave:'Хвилі'})) {
+          element('option',label,encounter).value = id;
+        }
+        encounter.value = debugEncounter;
+        encounter.onchange = () => { debugEncounter = encounter.value; };
+        const gold = button(debug,'✦ Золотий бонус',() => {
+          debugGiant = !debugGiant;
+          gold.setAttribute('aria-pressed',String(debugGiant));
+        });
+        gold.setAttribute('aria-pressed',String(debugGiant));
         button(debug,'Тест боса',() => {
-          start({ ...defaults(), heroes: selection, stage: debugStage, energy: debugEnergy },false);
-          // Advance just the wave schedule; boss and hazards still run normally.
-          game.skipToBoss();
+          start({ ...defaults(), heroes:selection, stage:debugStage, energy:debugEnergy, modules:{...debugModules} },false);
+          if (debugEncounter === 'boss') game.skipToBoss(debugPhase);
+          else game.debugEncounter(debugEncounter);
+          if (debugGiant) game.grantGiant();
         });
       }
       const actions = element('div','',panel,'cosmic-row');
       button(actions,'▶ Грати',() => start({ ...defaults(), heroes: selection }), 'cosmic-primary');
-      if (checkpoint) button(actions,'↪ Продовжити',() => start(checkpoint));
+      if (checkpoint) button(actions,'↪ Продовжити',() => {
+        if (checkpoint.offer) {
+          debugRun = false;
+          pending = checkpoint;
+          renderPanel();
+        } else start(checkpoint);
+      });
     }
 
     function renderPanel() {
       panel.replaceChildren();
-      const status = game?.state.status ?? 'menu';
+      const status = pending ? 'choose' : game?.state.status ?? 'menu';
       const show = paused || status !== 'fight';
       panel.hidden = !show;
       screen.classList.toggle('cosmic-menu',status === 'menu');
       screen.classList.toggle('cosmic-overlay',show);
       pauseButton.hidden = show;
       renderedStatus = status;
+      if (status === 'choose') {
+        element('h2','Обери покращення',panel);
+        const row = element('div','',panel,'cosmic-row');
+        const offer = pending;
+        for (const id of offer.offer) {
+          const config = modules[id] ?? rewards[id];
+          const card = button(row,'',() => {
+            if (pending !== offer) return;
+            const { offer:discarded,...next } = offer;
+            if (Object.hasOwn(rewards,id)) next.boost = id;
+            else {
+              const before = combos(next.modules);
+              next.modules = choose(next.modules,id);
+              next.newCombo = combos(next.modules).filter(key => !before.includes(key));
+            }
+            start(next,!debugRun);
+          },'cosmic-module');
+          card.dataset.module = id;
+          element('span',config.icon,card,'cosmic-module-icon');
+          element('strong',config.name,card);
+          const rank = offer.modules?.[id] ?? 0;
+          element('span',Object.hasOwn(rewards,id) ? 'Взяти' : rank ? 'Посилити '+rank+' → '+(rank+1) : 'Додати',card);
+        }
+        button(panel,'‹ Вибір героїв',showMenu);
+        return;
+      }
       if (status === 'menu') {
         menu();
         return;
@@ -229,8 +336,8 @@
       const actions = element('div','',panel,'cosmic-row');
       const state = game.state;
       const next = {
-        stage: state.stage, energy: state.energy, score: state.score, laserCharges:state.laserCharges,
-        heroes: state.players.map(player => player.hero), muted, claimed:[...game.claimed]
+        stage: state.stage, energy: state.energy, score: state.score, ...supplies(state), modules:state.modules, activeTime:state.activeTime, giantAt:state.giantAt,
+        heroes: state.players.map(player => player.hero), muted:!settings.effects, claimed:[...game.claimed]
       };
       if (paused) button(actions,'▶ Продовжити',() => setPause(false),'cosmic-primary');
       else if (status === 'lost') button(actions,'↻ Повторити етап',() => start(next,!debugRun),'cosmic-primary');
@@ -249,15 +356,37 @@
       pilotHud.hidden = !live;
       notice.hidden = !live || state.time >= state.noticeUntil;
       if (!state) return;
+      for (const [id,icon,item] of moduleIcons) {
+        const grade = state.modules[id] ?? 0;
+        item.textContent = icon+' '+(grade || '–');
+        item.classList.toggle('cosmic-unowned',!grade);
+      }
       const rank = level(state.energy);
+      const unlocked = state.laserCharges !== null;
+      const timer = state.autoLaser ? state.laserDelay : state.laserCooldown;
+      const delay = state.autoLaser ? laserConfig.auto : laserConfig.manual;
+      laserStatus.textContent = unlocked ? '✦ ×'+state.laserCharges+' · '+(state.autoLaser ? 'Авто' : 'Вручну')+
+        (timer > 0 ? '' : !state.laserCharges ? ' · Потрібен кристал' : !game.laserAim() ? ' · Шукає ціль' : ' · Готовий') :
+        'Лазер відкриється на рівні '+weapons.length;
+      laserTime.hidden = !unlocked;
+      laserTime.setAttribute('aria-valuemax',String(delay));
+      laserTime.setAttribute('aria-valuenow',String(Math.floor(delay-timer)));
+      laserTime.style.setProperty('--readiness',((delay-timer)/delay*100)+'%');
+      supportStatus.hidden = !unlocked;
+      supportStatus.textContent = '♥ '+state.support+'/'+laserConfig.support+(state.supportShield ? ' · 🛡' : '');
       const next = weapons[rank+1];
       weaponText.textContent = '◆ Зброя '+(rank+1)+' · '+state.score;
+      const remaining = Math.max(...state.players.map(player => player.giant));
+      giantBar.hidden = remaining <= 0;
+      giantBar.value = remaining;
       weaponBar.max = next ? next.energy-weapons[rank].energy : 1;
       weaponBar.value = next ? state.energy-weapons[rank].energy : 1;
       if (state.boss) {
         bossName.textContent = bosses[state.stage].name;
         bossBar.max = state.boss.max;
         bossBar.value = Math.max(0,state.boss.hp);
+        bossMeter.style.setProperty('--cut-a',(state.boss.cuts[0]*100)+'%');
+        bossMeter.style.setProperty('--cut-b',((state.boss.cuts[1] ?? -1)*100)+'%');
       }
       notice.textContent = state.notice;
       pilots.forEach(({card,hp,power,laser},index) => {
@@ -272,9 +401,10 @@
         power.setAttribute('aria-label','Суперсила: Гравець '+(index+1));
         power.disabled = !player.hp || player.cooldown > 0;
         laser.hidden = state.laserCharges === null;
-        laser.textContent = '✦ Лазер '+(state.laserCharges ?? 0);
-        laser.disabled = !player.hp || !state.laserCharges || state.laserCooldown > 0;
-        laser.style.setProperty('--charge',Math.round((1-state.laserCooldown/laserCooldown)*100)+'%');
+        laser.textContent = '✦ ×'+(state.laserCharges ?? 0);
+        laser.title = 'Ручний постріл: перезарядка 12 с';
+        laser.disabled = !player.hp || !state.laserCharges || state.laserCooldown > 0 || state.laserIntro > 0 || !game.laserAim(index);
+        laser.style.setProperty('--charge',Math.round((1-state.laserCooldown/laserConfig.manual)*100)+'%');
         power.style.setProperty('--charge',Math.round((1-player.cooldown/15)*100)+'%');
       });
     }
@@ -331,7 +461,7 @@
       }
       if (!paused && ['KeyL','KeyF'].includes(event.code)) {
         event.preventDefault();
-        if (!event.repeat) game.fireLaser(event.code === 'KeyL' ? 0 : 1);
+        if (!event.repeat && game.fireLaser(event.code === 'KeyL' ? 0 : 1)) saveLive();
         return;
       }
       if (paused || (['Enter','Space'].includes(event.code) && event.target.closest?.('button, select, a'))) return;
@@ -344,8 +474,9 @@
     });
     on(window,'keyup',event => keys.delete(event.code));
     on(window,'blur',clearInput);
+    on(window,'pagehide',saveLive);
     on(document,'visibilitychange',() => {
-      if (document.hidden) setPause(true);
+      if (document.hidden) { setPause(true); mixer.stop(); }
     });
 
     function update(dt) {
@@ -360,40 +491,47 @@
           if (dx || dy) return { x:player.x+dx*100, y:player.y+dy*100 };
         });
         game.step(dt,inputs);
-        if (!debugRun && state.status === 'fight' && (checkpoint.energy !== state.energy || checkpoint.score !== state.score || checkpoint.laserCharges !== state.laserCharges)) {
-          checkpoint = { ...checkpoint, energy:state.energy, score:state.score, laserCharges:state.laserCharges, claimed:[...game.claimed] };
-          save(storage,checkpoint);
-        }
+        if (!debugRun && checkpoint && (checkpoint.energy !== state.energy || checkpoint.score !== state.score ||
+          checkpoint.laserCharges !== state.laserCharges || checkpoint.support !== state.support ||
+          checkpoint.supportShield !== state.supportShield || checkpoint.legacyOverflow !== state.legacyOverflow ||
+          checkpoint.health?.some((hp,i) => hp !== state.players[i].hp) ||
+          checkpoint.giantAt !== state.giantAt || state.activeTime-(checkpoint.activeTime ?? 0) >= 5)) saveLive();
         if (renderedStatus !== state.status) {
           clearInput();
-          if (state.status === 'cleared' && !debugRun) {
-            checkpoint = {
-              heroes: selection.slice(), stage: state.stage+1, energy: state.energy, score: state.score, laserCharges:state.laserCharges, muted, claimed:[]
+          if (state.status === 'cleared') {
+            pending = {
+              heroes:selection.slice(), stage:state.stage+1, energy:state.energy, score:state.score,
+              ...supplies(state), muted:!settings.effects, claimed:[], modules:state.modules,
+              activeTime:state.activeTime, giantAt:state.giantAt, offer:options(state.stage,state.modules)
             };
-            save(storage,checkpoint);
+            if (!debugRun) {
+              checkpoint = pending;
+              save(storage,checkpoint);
+            }
           } else if (state.status === 'won' && !debugRun) {
             checkpoint = null;
             try { storage.removeItem('cosmic-defender-v1'); } catch { /* Optional. */ }
           } else if (state.status === 'lost' && !debugRun) {
-            checkpoint = { heroes:selection.slice(), stage:state.stage, energy:state.energy, score:state.score, laserCharges:state.laserCharges, muted, claimed:[...game.claimed] };
+            checkpoint = { heroes:selection.slice(), stage:state.stage, energy:state.energy, score:state.score, ...supplies(state), muted:!settings.effects, modules:state.modules, activeTime:state.activeTime, giantAt:state.giantAt, claimed:[...game.claimed] };
             save(storage,checkpoint);
           }
           renderPanel();
         }
       }
       updateHud();
+      mixer.update();
     }
-
-    updateSound();
     renderPanel();
     updateHud();
     return {
       update, clearInput, setActive(enabled) { if (!enabled) setPause(true); },
       apply(state) {
         const clip = state.custom.find(item => item.id === cue.id);
-        if (clip && game) clip.game = { ...game.state, shield:game.protectedBoss() };
+        if (clip && game) clip.game = { ...game.state, shield:game.protectedBoss(), protector:game.protector };
       },
       dispose() {
+        saveLive();
+        mixer.stop();
         clearInput();
         abort.abort();
         hud.remove();

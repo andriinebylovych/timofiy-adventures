@@ -71,6 +71,7 @@
       resetInteraction();
       interaction = Cartoon.scenes.get(cue.id).interact(canvas,cue,{
         playSound: audio.play,
+        audioAssets: story.audio,
         unlockAudio: audio.unlock,
         isAutomatic: () => automatic,
         setAutomatic: enabled => { automatic = enabled; }

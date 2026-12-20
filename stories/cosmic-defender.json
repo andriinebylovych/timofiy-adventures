@@ -5,6 +5,27 @@
   "background": "starflight",
   "characters": [],
   "timeline": [
-    {"action": "custom", "id": "cosmicDefender", "duration": 1, "waitForCompletion": true}
-  ]
+    {
+      "action": "custom",
+      "id": "cosmicDefender",
+      "duration": 1,
+      "waitForCompletion": true
+    }
+  ],
+  "audio": {
+    "cosmic-shot": "assets/audio/cosmic/shot.wav",
+    "cosmic-hit": "assets/audio/cosmic/hit.wav",
+    "cosmic-enemy_down": "assets/audio/cosmic/enemy_down.wav",
+    "cosmic-crystal": "assets/audio/cosmic/crystal.wav",
+    "cosmic-laser_charge": "assets/audio/cosmic/laser_charge.wav",
+    "cosmic-laser_fire": "assets/audio/cosmic/laser_fire.wav",
+    "cosmic-heal": "assets/audio/cosmic/heal.wav",
+    "cosmic-shield_gain": "assets/audio/cosmic/shield_gain.wav",
+    "cosmic-shield_block": "assets/audio/cosmic/shield_block.wav",
+    "cosmic-player_hurt": "assets/audio/cosmic/player_hurt.wav",
+    "cosmic-boss_warning": "assets/audio/cosmic/boss_warning.wav",
+    "cosmic-portal_open": "assets/audio/cosmic/portal_open.wav",
+    "cosmic-victory": "assets/audio/cosmic/victory.wav",
+    "cosmic-ui_click": "assets/audio/cosmic/ui_click.wav"
+  }
 }

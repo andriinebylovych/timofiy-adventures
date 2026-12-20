@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "language": "uk-UA",
+  "origin": "Original procedural synthesis with included generate_sfx.py; no sampled third-party audio.",
+  "format": {
+    "container": "WAV",
+    "encoding": "PCM16",
+    "channels": 1,
+    "sample_rate_hz": 22050
+  },
+  "defaults": {
+    "sfx_volume": 0.35,
+    "voice_volume": 0.65,
+    "music_enabled": false,
+    "max_simultaneous_sfx": 8
+  },
+  "integration_note_uk": "Вбудувати байти в offline HTML. gain множиться на гучність каналу; min_interval_ms_team спільний для обох гравців. Голосів у цьому manifest немає.",
+  "sounds": [
+    {
+      "id": "shot",
+      "label_uk": "Звичайний постріл",
+      "file": "audio/sfx/shot.wav",
+      "asset_available": true,
+      "duration_ms": 130,
+      "gain": 0.32,
+      "min_interval_ms_team": 100,
+      "priority": 10,
+      "peak": 0.15005
+    },
+    {
+      "id": "hit",
+      "label_uk": "Влучання",
+      "file": "audio/sfx/hit.wav",
+      "asset_available": true,
+      "duration_ms": 150,
+      "gain": 0.4,
+      "min_interval_ms_team": 80,
+      "priority": 15,
+      "peak": 0.20001
+    },
+    {
+      "id": "enemy_down",
+      "label_uk": "Вибух ворога",
+      "file": "audio/sfx/enemy_down.wav",
+      "asset_available": true,
+      "duration_ms": 420,
+      "gain": 0.55,
+      "min_interval_ms_team": 120,
+      "priority": 25,
+      "peak": 0.36022
+    },
+    {
+      "id": "crystal",
+      "label_uk": "Кристал",
+      "file": "audio/sfx/crystal.wav",
+      "asset_available": true,
+      "duration_ms": 380,
+      "gain": 0.58,
+      "min_interval_ms_team": 90,
+      "priority": 35,
+      "peak": 0.3321
+    },
+    {
+      "id": "laser_charge",
+      "label_uk": "Заряд лазера",
+      "file": "audio/sfx/laser_charge.wav",
+      "asset_available": true,
+      "duration_ms": 480,
+      "gain": 0.62,
+      "min_interval_ms_team": 180,
+      "priority": 40,
+      "peak": 0.36735
+    },
+    {
+      "id": "laser_fire",
+      "label_uk": "Лазер",
+      "file": "audio/sfx/laser_fire.wav",
+      "asset_available": true,
+      "duration_ms": 760,
+      "gain": 0.78,
+      "min_interval_ms_team": 400,
+      "priority": 65,
+      "peak": 0.4313
+    },
+    {
+      "id": "heal",
+      "label_uk": "Лікування",
+      "file": "audio/sfx/heal.wav",
+      "asset_available": true,
+      "duration_ms": 720,
+      "gain": 0.7,
+      "min_interval_ms_team": 400,
+      "priority": 50,
+      "peak": 0.42753
+    },
+    {
+      "id": "shield_gain",
+      "label_uk": "Новий щит",
+      "file": "audio/sfx/shield_gain.wav",
+      "asset_available": true,
+      "duration_ms": 640,
+      "gain": 0.65,
+      "min_interval_ms_team": 400,
+      "priority": 50,
+      "peak": 0.31594
+    },
+    {
+      "id": "shield_block",
+      "label_uk": "Щит поглинув удар",
+      "file": "audio/sfx/shield_block.wav",
+      "asset_available": true,
+      "duration_ms": 340,
+      "gain": 0.7,
+      "min_interval_ms_team": 180,
+      "priority": 70,
+      "peak": 0.35888
+    },
+    {
+      "id": "player_hurt",
+      "label_uk": "Удар герою",
+      "file": "audio/sfx/player_hurt.wav",
+      "asset_available": true,
+      "duration_ms": 420,
+      "gain": 0.75,
+      "min_interval_ms_team": 300,
+      "priority": 80,
+      "peak": 0.27167
+    },
+    {
+      "id": "boss_warning",
+      "label_uk": "Попередження атаки боса",
+      "file": "audio/sfx/boss_warning.wav",
+      "asset_available": true,
+      "duration_ms": 660,
+      "gain": 0.85,
+      "min_interval_ms_team": 500,
+      "priority": 90,
+      "peak": 0.27839
+    },
+    {
+      "id": "portal_open",
+      "label_uk": "Відкрився портал",
+      "file": "audio/sfx/portal_open.wav",
+      "asset_available": true,
+      "duration_ms": 1200,
+      "gain": 0.65,
+      "min_interval_ms_team": 900,
+      "priority": 60,
+      "peak": 0.34592
+    },
+    {
+      "id": "victory",
+      "label_uk": "Перемога",
+      "file": "audio/sfx/victory.wav",
+      "asset_available": true,
+      "duration_ms": 1320,
+      "gain": 0.75,
+      "min_interval_ms_team": 1000,
+      "priority": 85,
+      "peak": 0.47621
+    },
+    {
+      "id": "ui_click",
+      "label_uk": "Натискання меню",
+      "file": "audio/sfx/ui_click.wav",
+      "asset_available": true,
+      "duration_ms": 90,
+      "gain": 0.35,
+      "min_interval_ms_team": 70,
+      "priority": 5,
+      "peak": 0.11318
+    }
+  ]
+}
