@@ -38,6 +38,8 @@ const cards = stories.map(story => {
         </li>`;
 });
 
+cards.unshift('<li><a class="card city" href="./truck/index.html"><span class="art" aria-hidden="true">🛻</span><span class="card-title">Монстр-трак: велика пригода</span><span class="launch">▶ Грати</span></a></li>');
+
 const films = stories.map(story => ({
   id: story.id,
   html: renderStory(story, { catalogHref: '../index.html' })
@@ -52,3 +54,19 @@ for (const { id, html } of films) {
   fs.writeFileSync(path.join(output, 'films', id + '.html'), html);
 }
 console.log(path.join(output, 'index.html'));
+
+// The game has its own installation scope. Inline its scripts for a standalone export.
+const truck = path.join(output, 'truck');
+fs.mkdirSync(truck);
+const game = read('site/truck/index.html')
+  .replace('<link rel="stylesheet" href="./style.css">', () => '<style>' + read('site/truck/style.css') + '</style>')
+  .replace(/<script src="\.\/([a-z]+\.js)"><\/script>/g, (_, file) =>
+    '<script>\n' + read('site/truck/' + file) + '\n</script>');
+fs.writeFileSync(path.join(truck, 'index.html'), game);
+const hash = require('node:crypto').createHash('sha256').update(game);
+for (const file of ['192.png', '512.png', 'manifest.webmanifest']) {
+  const content = fs.readFileSync(path.join(root, 'site/truck', file));
+  hash.update(content);
+  fs.writeFileSync(path.join(truck, file), content);
+}
+fs.writeFileSync(path.join(truck, 'sw.js'), read('site/truck/sw.js').replace('BUILD_ID', hash.digest('hex')));

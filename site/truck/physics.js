@@ -1,0 +1,90 @@
+// Track coordinates follow the carrier during boarding. The road moves by -scroll.
+// v is relative to the deck on board, relative to the road elsewhere.
+const dt = 1/120, finish = 28800
+const clamp = (x,a,b)=>Math.min(b,Math.max(a,x))
+const approach = (x,target,d)=>x+clamp(target-x,-d,d)
+const deck = [[9400,0],[9930,120],[13200,120],[14000,305],[14130,305],[14131,null],[14230,null],[14231,290],[17400,290],[18000,140]]
+function profile(points,x){
+  for(let i=1;i<points.length;i++){
+    const [a,h]=points[i-1], [b,k]=points[i]
+    if(x>=a && x<=b) return h===null||k===null ? -500 : h+(k-h)*(x-a)/(b-a)
+  }
+  return 0
+}
+function height(s,x){
+  if(s.n===5 && x>=8500 && x<=19000){
+    if(x<9400) return 0
+    if(x>18000) return Math.min(140,(19000-x)*.14)
+    if(x<9930)return profile([[9400,300*(1-s.rear)],deck[1]],x)
+    if(x>17400)return profile([[17400,290],[18000,140+300*(1-s.front)]],x)
+    return profile(deck,x)
+  }
+  return terrain(s,x)
+}
+function floorAt(s,x){
+  return (height(s,x-53)+height(s,x+53))/2
+}
+function restore(s,x=s.flag){
+  if(s.n===5){
+    s.rear=x>=9400?1:0
+    s.front=x>=17300?1:0
+  }
+  Object.assign(s,{x,y:floorAt(s,x),v:0,vy:0,angle:0,spin:0,ground:true,
+    squish:0,reverse:0,flip:0,cam:x,cy:floorAt(s,x),stuck:0})
+}
+function drive(s,k,event){
+  const carrier=s.n===5, x=s.x
+  const on=carrier && x>=9400 && x<18000
+  if(s.y< -180 || (on&&s.y< -10)){restore(s);return}
+  // Match surface velocity exactly once at each boundary.
+  const speed=carrier ? 65*clamp(Math.min(x-8650,19000-x)/450,0,1) : 0
+  s.scroll+=speed*dt
+  if(carrier){
+    s.rear=approach(s.rear,x>8790?1:0,dt*.6)
+    s.front=approach(s.front,x>16750?1:0,dt*.6)
+  }
+  if(s.flip){
+    s.flip-=dt
+    if(s.flip<=0) restore(s,s.ground&&Math.abs(s.y-floorAt(s,s.x))<10?s.x:s.flag)
+    return
+  }
+  const mud=s.n===4 && muddy(x)
+  s.reverse=k.left && s.v<=0?s.reverse+dt:0
+  const target=k.left?(s.reverse>.22?-95:0):k.right?(mud?145:250):0
+  s.v=approach(s.v,target,dt*(mud?90:k.left?490:260))
+  const dx=(s.v-(on?0:speed))*dt
+  s.x=clamp(x+dx,0,s.limit??finish)
+  if(carrier && on!==(s.x>=9400 && s.x<18000)) s.v+=on?speed:-speed
+  s.roll+=(s.x-x+(on?0:speed*dt))/37
+  if(s.x===s.limit && s.v>0)s.v=0
+  const h=floorAt(s,s.x), slope=Math.atan2(height(s,s.x+53)-height(s,s.x-53),106)
+  if(carrier && x<14072 && s.x>=14072 && s.ground){
+    s.v=Math.max(210,s.v); s.vy=330; s.ground=false
+  }
+  if(s.ground && s.y-h>4) s.ground=false
+  if(on && s.x>14130 && s.x<14231 && s.y<245){
+    restore(s)
+    return
+  }
+  if(!s.ground){
+    s.vy-=880*dt
+    s.y+=s.vy*dt
+    if(s.y<=h && s.vy<=0 && h>-100){
+      if(s.vy< -155){s.squish=17;event('land')}
+      s.ground=true
+    }
+  }
+  if(s.ground){
+    s.vy=clamp((h-s.y)/dt,-180,230)
+    s.y=h
+  }
+  s.squish=approach(s.squish,0,(s.soft?47:65)*dt)
+  const aim=s.ground?slope:clamp(s.vy/1300,-.3,.36)
+  s.spin=clamp(s.spin+((aim-s.angle)*66-s.spin*10)*dt,-4,4)
+  s.angle+=s.spin*dt
+  if(Math.abs(s.angle)>1.58) s.flip=1.5
+  s.cam+=(s.x-s.cam)*dt*6
+  s.cy+=(Math.max(-70,s.y)-s.cy)*dt*4
+  s.stuck=k.right&&!k.left&&s.x===x&&x< (s.limit??finish)-1?s.stuck+dt:0
+  if(s.stuck>3)restore(s)
+}

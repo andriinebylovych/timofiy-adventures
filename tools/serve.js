@@ -6,6 +6,7 @@ const path = require('node:path');
 const { root } = require('./project');
 
 const types = {
+  '.png':'image/png', '.webmanifest':'application/manifest+json',
   '.html':'text/html', '.css':'text/css', '.js':'text/javascript', '.json':'application/json',
   '.wav':'audio/wav', '.mp3':'audio/mpeg', '.ogg':'audio/ogg', '.m4a':'audio/mp4', '.aac':'audio/aac', '.webm':'audio/webm'
 };
