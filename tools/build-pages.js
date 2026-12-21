@@ -6,6 +6,7 @@ const { root, read, load } = require('./project');
 const { renderStory } = require('./export');
 
 const artwork = {
+  'forest-chase': { icon: '🚙', interactive: true, game: true },
   'transformer-01': { icon: '🤖', theme: 'city' },
   'cosmic-defender': { icon: '🌠', theme: 'space', interactive: true, game: true },
   'space-escape-f': { icon: '🚀', theme: 'space', interactive: true },

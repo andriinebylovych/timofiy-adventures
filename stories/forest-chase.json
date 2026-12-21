@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "id": "forest-chase",
+  "title": "Втеча від кота Рудика",
+  "background": "starflight",
+  "characters": [],
+  "audio": {
+    "chaseTurbo": "assets/audio/chase-turbo-uk.mp3",
+    "chaseJump": "assets/audio/chase-jump-uk.mp3"
+  },
+  "timeline": [
+    {"action":"custom","id":"forestChase","duration":1,"waitForCompletion":true}
+  ]
+}
