@@ -6,7 +6,7 @@ function run(code) {
   const sources = ['levels','physics','save','game'].map(file =>
     fs.readFileSync('site/truck/' + file + '.js','utf8')).join('\n');
   vm.runInNewContext(sources + '\n' + code, {
-    assert, localStorage:{getItem:()=>null,setItem(){}}, effect(){},
+    assert, localStorage:{getItem:()=>null,setItem(){}}, effect(){}, say(){},
     keys:{right:true}, pedals(){return this?.keys || {right:true}},
   });
 }
@@ -76,7 +76,7 @@ test('truck: first ride jumps immediately and chains three short stages',()=>run
   const vy=s.vy
   ability();assert.equal(s.vy,vy)
   let jumps=0
-  for(let i=0;i<8000&&mode==='ride';i++){
+  for(let i=0;i<15000&&mode==='ride';i++){
     const ground=s.ground
     step()
     if(s.n===1&&ground&&!s.ground)jumps++
@@ -109,3 +109,67 @@ test('truck: holding gas keeps accelerating, taps add thrust and release slows',
     assert.ok(a.v<=topSpeed)
   }
 `))
+test('truck: both routes, tower, voiced rescue and companion finish',()=>run(`
+  function show(next){mode=next}
+  for(const bridge of [false,true]){
+    const heard=[]
+    say=(key)=>heard.push(key)
+    start(1)
+    let ticks=0
+    while(mode==='ride'&&ticks++<16000){
+      if(bridge&&action()==='🌉')ability()
+      step()
+    }
+    assert.equal(mode,'win')
+    assert.ok(ticks/120>=80&&ticks/120<120,ticks/120)
+    for(const id of ['hero_crush','hero_jump_a','friend_call','hero_choice',
+      bridge?'hero_bridge':'hero_splash','hero_wheel','friend_thanks','hero_finish']){
+      assert.equal(heard.filter(key=>key===id).length,1,id)
+    }
+    assert.ok(s.events.has('tower'))
+  }
+`))
+test('truck: packaged voice bank has every required role and real audio',()=>{
+  const bank=require('../site/truck/voices.json')
+  assert.equal(Object.keys(bank).length,29)
+  for(const [id,clip] of Object.entries(bank)){
+    assert.ok(id.startsWith(clip.role+'_'))
+    assert.ok(clip.priority&&clip.category&&clip.repeat&&clip.text)
+    assert.ok(fs.statSync(clip.path).size>4096)
+  }
+})
+test('truck: voice arbitration interrupts reactions and expires stale replies',async()=>{
+  const manifest=fs.readFileSync('site/truck/voices.json','utf8')
+  const script=fs.readFileSync('site/truck/audio.js','utf8')
+  const context={assert,mode:'ride',data:{voice:true},document:{
+    querySelector:()=>({textContent:manifest}),hidden:false
+  }}
+  await vm.runInNewContext(script+`
+    ;(async()=>{
+      for(const key of Object.keys(clips))buffers.set(key,{})
+      audio={currentTime:0,createBufferSource:()=>({
+        start(){},stop(){this.stopped=true},connect(){}
+      })}
+      await say('hero_jump_a')
+      const first=talking.source
+      await say('friend_call','hero_find')
+      assert.ok(first.stopped)
+      await say('hero_star')
+      assert.equal(talking.id,'friend_call')
+      talking.source.onended()
+      assert.equal(talking.id,'hero_find')
+      silence()
+      audio.currentTime=6
+      await say('hero_crush')
+      assert.equal(talking,null)
+      audio.currentTime=12
+      await say('hero_jump_a')
+      assert.equal(talking,null)
+      await say('hero_star')
+      assert.equal(talking.id,'hero_star')
+      mode='pause'
+      await say('carrier_exit')
+      assert.equal(talking.id,'hero_star')
+    })()
+  `,context)
+})

@@ -59,7 +59,14 @@ console.log(path.join(output, 'index.html'));
 // The game has its own installation scope. Inline its scripts for a standalone export.
 const truck = path.join(output, 'truck');
 fs.mkdirSync(truck);
+const voices = JSON.parse(read('site/truck/voices.json'));
+for (const clip of Object.values(voices)) {
+  const bytes = fs.readFileSync(path.join(root, clip.path));
+  if (bytes.length < 1024) throw new Error('Invalid truck voice: ' + clip.path);
+  clip.audio = bytes.toString('base64');
+}
 const game = read('site/truck/index.html')
+  .replace('<!-- voices -->', () => '<script type="application/json" id="clips">' + JSON.stringify(voices) + '</script>')
   .replace('<link rel="stylesheet" href="./style.css">', () => '<style>' + read('site/truck/style.css') + '</style>')
   .replace(/<script src="\.\/([a-z]+\.js)"><\/script>/g, (_, file) =>
     '<script>\n' + read('site/truck/' + file) + '\n</script>');

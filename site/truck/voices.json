@@ -1,0 +1,234 @@
+{
+  "hero_hello": {
+    "text": "Привіт! Поїхали шукати пригоди!",
+    "path": "assets/audio/truck/hero_hello.mp3",
+    "role": "hero",
+    "category": "dialogue",
+    "priority": 2,
+    "repeat": "once"
+  },
+  "hero_gas": {
+    "text": "Натисни на газ — і рушаймо!",
+    "path": "assets/audio/truck/hero_gas.mp3",
+    "role": "hero",
+    "category": "guide",
+    "priority": 3,
+    "repeat": "once"
+  },
+  "hero_boxes": {
+    "text": "Ого, вежа з коробок! Зараз проїдемо!",
+    "path": "assets/audio/truck/hero_boxes.mp3",
+    "role": "hero",
+    "category": "guide",
+    "priority": 3,
+    "repeat": "once"
+  },
+  "hero_crush": {
+    "text": "Оце хрусь!",
+    "path": "assets/audio/truck/hero_crush.mp3",
+    "role": "hero",
+    "category": "reaction",
+    "priority": 1,
+    "repeat": "30s"
+  },
+  "hero_ramp": {
+    "text": "Попереду трамплін!",
+    "path": "assets/audio/truck/hero_ramp.mp3",
+    "role": "hero",
+    "category": "guide",
+    "priority": 3,
+    "repeat": "once"
+  },
+  "hero_jump_a": {
+    "text": "Ю-ху! Оце стрибок!",
+    "path": "assets/audio/truck/hero_jump_a.mp3",
+    "role": "hero",
+    "category": "reaction",
+    "priority": 1,
+    "repeat": "30s"
+  },
+  "hero_jump_b": {
+    "text": "Летимо!",
+    "path": "assets/audio/truck/hero_jump_b.mp3",
+    "role": "hero",
+    "category": "reaction",
+    "priority": 1,
+    "repeat": "30s"
+  },
+  "hero_splash": {
+    "text": "Бризки в усі боки!",
+    "path": "assets/audio/truck/hero_splash.mp3",
+    "role": "hero",
+    "category": "reaction",
+    "priority": 1,
+    "repeat": "30s"
+  },
+  "hero_choice": {
+    "text": "Через печеру чи по містку?",
+    "path": "assets/audio/truck/hero_choice.mp3",
+    "role": "hero",
+    "category": "guide",
+    "priority": 3,
+    "repeat": "once"
+  },
+  "friend_call": {
+    "text": "Привіт! Я загубив колесо. Допоможеш?",
+    "path": "assets/audio/truck/friend_call.mp3",
+    "role": "friend",
+    "category": "guide",
+    "priority": 3,
+    "repeat": "once"
+  },
+  "hero_find": {
+    "text": "Пошукаємо біля мосту!",
+    "path": "assets/audio/truck/hero_find.mp3",
+    "role": "hero",
+    "category": "guide",
+    "priority": 3,
+    "repeat": "once"
+  },
+  "hero_wheel": {
+    "text": "Знайшли! Везімо колесо назад!",
+    "path": "assets/audio/truck/hero_wheel.mp3",
+    "role": "hero",
+    "category": "guide",
+    "priority": 3,
+    "repeat": "once"
+  },
+  "friend_thanks": {
+    "text": "Дякую! Тепер я теж можу їхати!",
+    "path": "assets/audio/truck/friend_thanks.mp3",
+    "role": "friend",
+    "category": "dialogue",
+    "priority": 2,
+    "repeat": "once"
+  },
+  "friend_follow": {
+    "text": "Зачекай, я з тобою!",
+    "path": "assets/audio/truck/friend_follow.mp3",
+    "role": "friend",
+    "category": "dialogue",
+    "priority": 2,
+    "repeat": "once"
+  },
+  "hero_springs": {
+    "text": "Ого, пружинні колеса! Спробуймо підстрибнути!",
+    "path": "assets/audio/truck/hero_springs.mp3",
+    "role": "hero",
+    "category": "guide",
+    "priority": 3,
+    "repeat": "once"
+  },
+  "carrier_hello": {
+    "text": "Заїжджай! Покатаю тебе на даху!",
+    "path": "assets/audio/truck/carrier_hello.mp3",
+    "role": "carrier",
+    "category": "guide",
+    "priority": 3,
+    "repeat": "once"
+  },
+  "hero_carrier": {
+    "text": "Машина їде на машині! Оце так!",
+    "path": "assets/audio/truck/hero_carrier.mp3",
+    "role": "hero",
+    "category": "reaction",
+    "priority": 1,
+    "repeat": "30s"
+  },
+  "carrier_exit": {
+    "text": "Рампа готова. Можна з'їжджати!",
+    "path": "assets/audio/truck/carrier_exit.mp3",
+    "role": "carrier",
+    "category": "guide",
+    "priority": 3,
+    "repeat": "once"
+  },
+  "dump_call": {
+    "text": "Ой! У мене відкрився кузов!",
+    "path": "assets/audio/truck/dump_call.mp3",
+    "role": "dump",
+    "category": "guide",
+    "priority": 3,
+    "repeat": "once"
+  },
+  "hero_help": {
+    "text": "Наздоженемо й допоможемо!",
+    "path": "assets/audio/truck/hero_help.mp3",
+    "role": "hero",
+    "category": "guide",
+    "priority": 3,
+    "repeat": "once"
+  },
+  "dump_thanks": {
+    "text": "Дякую! Тепер усе тримається!",
+    "path": "assets/audio/truck/dump_thanks.mp3",
+    "role": "dump",
+    "category": "dialogue",
+    "priority": 2,
+    "repeat": "once"
+  },
+  "hero_retry": {
+    "text": "Ще разок! У нас вийде!",
+    "path": "assets/audio/truck/hero_retry.mp3",
+    "role": "hero",
+    "category": "guide",
+    "priority": 3,
+    "repeat": "once"
+  },
+  "hero_star": {
+    "text": "Зірочка наша!",
+    "path": "assets/audio/truck/hero_star.mp3",
+    "role": "hero",
+    "category": "reaction",
+    "priority": 1,
+    "repeat": "30s"
+  },
+  "hero_finish": {
+    "text": "Приїхали! Оце була пригода!",
+    "path": "assets/audio/truck/hero_finish.mp3",
+    "role": "hero",
+    "category": "dialogue",
+    "priority": 2,
+    "repeat": "once"
+  },
+  "friend_mud": {
+    "text": "Я застряг! Зачепи троса й тягни!",
+    "path": "assets/audio/truck/friend_mud.mp3",
+    "role": "friend",
+    "category": "guide",
+    "priority": 3,
+    "repeat": "once"
+  },
+  "friend_rescue": {
+    "text": "Дякую! Ми вибралися!",
+    "path": "assets/audio/truck/friend_rescue.mp3",
+    "role": "friend",
+    "category": "dialogue",
+    "priority": 2,
+    "repeat": "once"
+  },
+  "hero_bridge": {
+    "text": "Місток заграв! Чуєш?",
+    "path": "assets/audio/truck/hero_bridge.mp3",
+    "role": "hero",
+    "category": "dialogue",
+    "priority": 2,
+    "repeat": "once"
+  },
+  "hero_return": {
+    "text": "За поворотом наш друг!",
+    "path": "assets/audio/truck/hero_return.mp3",
+    "role": "hero",
+    "category": "guide",
+    "priority": 3,
+    "repeat": "once"
+  },
+  "hero_bonus": {
+    "text": "Підстрибни за золотою зіркою!",
+    "path": "assets/audio/truck/hero_bonus.mp3",
+    "role": "hero",
+    "category": "guide",
+    "priority": 3,
+    "repeat": "once"
+  }
+}

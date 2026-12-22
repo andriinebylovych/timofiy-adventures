@@ -32,7 +32,7 @@ function wheel(x,y,r,roll=0,spring=false){
     for(let i=0;i<5;i++){c.rotate(Math.PI*.4);dot(0,13,2,'white')}
   },roll)
 }
-function truck(color,roll,spring=false,compression=0,cargo=false,tilt=0,offsets=[0,0]){
+function truck(color,roll,spring=false,compression=0,cargo=false,tilt=0,offsets=[0,0],missing=false,hero=false){
   at(0,-37,1,()=>{
     for(const x of [-53,53]){
       box(x-9,-34,18,38,5,'#779cb3',4)
@@ -47,13 +47,14 @@ function truck(color,roll,spring=false,compression=0,cargo=false,tilt=0,offsets=
       box(-78,-56,64,7,3,'#ffffff88')
       box(-89,-32,24,12,5,cream,3)
       for(const x of [33,59]){
-        dot(x,-60,14,'white',3);dot(x+3,-59,7,ink);dot(x+5,-62,2,'white')
+        dot(x,-60,hero&&!s.ground?17:14,'white',3);dot(x+3,hero&&!s.ground?-64:-59,7,ink);dot(x+5,-62,2,'white')
       }
-      c.beginPath();c.arc(45,-45,8,.2,Math.PI-.2);c.strokeStyle=ink;c.lineWidth=4;c.stroke()
+      c.beginPath();c.arc(45,-45,hero&&s.time-s.cheer<.75?12:8,.2,Math.PI-.2);c.strokeStyle=ink;c.lineWidth=4;c.stroke()
       label('★',-28,-38,29,'#fff1a0')
       if(cargo)wheel(-64,-80,23)
+      if(hero&&s.time-s.splash<4)for(let i=0;i<9;i++)dot(-69+i*11,-30-14*Math.sin(i)**2,4+i%4,'#875038')
     })
-    for(const [i,x] of [-53,53].entries())wheel(x,offsets[i],37,roll,spring)
+    for(const [i,x] of [-53,53].entries())if(!missing||i)wheel(x,offsets[i],37,roll,spring)
   },-tilt)
 }
 function sky(w,h,scroll,n){
@@ -120,13 +121,21 @@ function road(left,right,n){
     if(n===4&&x%4700>1400&&x%4700<2500)box(x,y,64,27,4,'#dc9556',3)
   }
   if(n===2){
+    for(let x=10900;x<11900;x+=40){
+      if(x<left-80||x>right)continue
+      const y=-ground(x)
+      box(x,y-162,43,168,3,'#384764')
+      box(x,y-7,45,18,5,'#56c7ed')
+      if(x%200===100)dot(x,y-125,10,'#ffe278')
+    }
     for(let x=10200;x<12600;x+=20){
       if(x<left||x>right)continue
       const y=-terrain({...s,upper:true},x)
       if(x%200===0)box(x,y,14,180,3,ink)
-      box(x,y,23,19,4,'#ffcf49')
+      box(x,y,23,19,4,s.upper&&Math.abs(s.x-x)<175?'#ff7851':'#ffcf49')
+      if(s.upper&&x%160===0&&Math.abs(s.x-x)<240)label('♫',x,y-155+Math.sin(s.time*6+x)*18,50,ink)
     }
-    label('⚡ ➜',10000,-130,52,ink)
+    label('🌉 ↗',10000,-175,52,ink);label('💦 ➜',10000,-80,46,ink)
   }
 }
 function terrainRoad(x){return s.n===2?terrain({...s,upper:false},x):height(s,x)}
@@ -154,43 +163,90 @@ function carrier(left,right){
 }
 function object(o){
   const age=o.hit?s.time-o.hit:0
+  if(o.type==='tower'){
+    if(age>1.15)return
+    at(o.x,-height(s,o.x),1,()=>{
+      for(let i=0;i<6;i++){
+        const row=i<3?0:i<5?1:2
+        const x=[-64,0,64,-32,32,0][i]+age*(i%2?1:-1)*(150+62*i)
+        const y=-33-row*65-age*(360+i*42)+610*age*age
+        if(y>32)continue
+        at(x,y,1,()=>{
+          box(-31,-31,62,62,6,'#ffb550',4)
+          box(-8,-31,16,62,1,'#ffe29c');label('✕',0,1,42,'#a35228')
+        },age*(i%2?6:-5))
+      }
+    },age?0:.12*Math.sin(s.time*5))
+    return
+  }
   at(o.x,-height(s,o.x),1,()=>{
     if(age)c.scale(1,Math.max(.16,1-age*5))
-    if(o.type==='toy'){
+    if(o.type==='bus'){
+      box(-105,-90,210,72,13,'#ffb624',5)
+      for(let i=0;i<6;i++)box(-94+i*32,-81,26,34,5,'#bdf5ff',3)
+      for(const x of [-64,64])wheel(x,-18,19)
+      label('★',0,-30,20,ink)
+    }else if(o.type==='toy'){
       for(let i=0;i<(o.x===14300?3:2);i++){
         const y=-i*47
         box(-51,y-32,102,26,8,i%2?'#ff7361':'#64daeb',3)
         box(-28,y-48,55,20,7,'#dfffff',3)
-        for(const d of [-31,31])wheel(d,y-10,11)
+        if(!age)for(const d of [-31,31])wheel(d,y-10,11)
       }
     }else if(o.type==='box'){
       box(-32,-64,64,64,6,'#f7ac59',4);label('✕',0,-30,52,'#ad5c36')
     }else wheel(0,-32,32)
   },age?0:Math.sin(s.time*4)*.055)
+  if(o.type==='toy'&&age&&age<.9){
+    for(const d of [-1,1])wheel(o.x+d*(31+age*190),-height(s,o.x)-12-64*Math.abs(Math.sin(age*7))*(1-age),12,age*15*d)
+  }
   if(age&&age<.48)for(let i=0;i<7;i++)dot(o.x+Math.cos(i)*age*230,-height(s,o.x)-Math.sin(age*6)*90+i*5,6,'#ffcf42')
 }
 function drawMission(){
   const {n,x,mission:m}=s,bob=Math.sin(s.time*5)*9
   function marker(p,icon,h=185){label(icon,p,-height(s,p)-h+bob,56)}
-  if(n===3&&x>14300&&x<15200)marker(15030,'⬆')
+  if(n===3&&x>20000&&x<21100&&!data.stars.includes('3:1'))marker(20900,'⬆')
+  if(n===3&&m==='start'&&x<14600)marker(14400,'🛞')
+  if(n===2&&x>8050&&x<10200)marker(x+330,s.upper?'🌉':'🌉 / 💦',160)
   if(n===2&&m!=='done')marker(14300,'⬇️',240)
-  if(n===3&&m==='start'){wheel(13300,-height(s,13300)-45,39);marker(13300,'⬇️')}
-  if(n===3||n===4){
-    const p=n===3?16800:m==='start'?17780:m==='hook'?Math.max(17780,x-205):18400
-    const y=-height(s,p)+(n===4&&m==='start'?32:0)
-    if(m==='hook')path([[p+53,y-30],[x-55,-s.y-35],[x-55,-s.y-29],[p+53,y-24]],ink)
-    at(p,y,.69,()=>truck('#ffba23',s.roll))
-    if(n===3&&m!=='done')dot(p-37,y-24,25,ink)
-    marker(p,m==='done'?'💛':n===3?'🛞':'🪝')
+  if(n===3&&m==='start'){wheel(14700,-height(s,14700)-45,39);marker(14700,'⬇️')}
+  if(n===3&&m==='wheel'){
+    for(const q of [15600,16600,17600])marker(q,'↪️')
+  }
+  if(n===1||n===3&&m!=='start'){
+    const fixed=m==='done'&&n===3
+    const p=n===1?13200:fixed?Math.max(19190,x-170):19190
+    const lift=fixed&&p>24010&&p<24550?95*Math.sin((p-24010)*Math.PI/540):0
+    const y=-height(s,p)-lift
+    at(p,y,.76,()=>truck('#ffba23',fixed?s.roll:0,false,0,false,0,[0,0],!fixed),fixed?0:-.12)
+    if(!fixed){
+      dot(p-40,y-21,13,ink);dot(p-40,y-21,6,cream)
+      marker(p,'🛞')
+      if(s.repair){
+        const u=1-s.repair/1.4
+        wheel(x-64+(p-40-x+64)*u,-s.y-117+(y-21+s.y+117)*u-85*Math.sin(u*Math.PI),24,u*8)
+      }
+    }else if(x<20400)marker(p,'💛')
+  }
+  if(n===4){
+    const p=m==='start'?17780:m==='hook'?Math.max(17780,x-205):Math.max(18395,x-205)
+    const y=-height(s,p)+32*clamp((18400-x)/430,0,1)
+    if(m==='hook'){
+      c.beginPath();c.moveTo(p+53,y-30)
+      c.quadraticCurveTo((p+x)/2,y-25+clamp(18020-x,0,40),x-55,-s.y-35)
+      c.strokeStyle=ink;c.lineWidth=7;c.stroke()
+    }
+    at(p,y,.69,()=>truck('#ffba23',m==='start'?0:s.roll))
+    marker(p,m==='done'?'💛':'🪝')
   }
   if(n===6){
-    const p=m==='done'?5700+Math.min(2200,(2-Math.max(0,s.notice))*1100):Math.min(5700,x+385)
+    const p=m==='done'?Math.max(5700,x-205):Math.min(5700,x+385)
     for(const [i,d] of dumps.entries()){
       if(!pile(s,i))marker(d,'⚠️')
       if(pile(s,i)>0&&x>d-950&&x<d+600){
         for(let j=-7;j<=7;j++){
           const q=d+j*27
-          dot(q,-height(s,q)+18,18+Math.sin(j)*5,'#c87842')
+          dot(q,-height(s,q)+18,18+Math.sin(j)*5,['#c87842','#768697','#dda529'][i])
           dot(q,-height(s,q)+15,7,'#ffb963')
         }
       }
@@ -204,7 +260,7 @@ function drawMission(){
       },m==='done'?-.65:s.repair?-.2*Math.sin(s.time*13):dumps.some((d,i)=>pile(s,i)>0&&pile(s,i)<1)?-.55:0)
     })
     if(s.repair)at(p-82,-height(s,p)-135,1,()=>label('🔧',0,0,62),Math.sin(s.time*11)*.65)
-    if(s.repair||x>5200)marker(p,m==='done'?'💛':'🔧',215)
+    if(!s.repair&&x>5200)marker(p,m==='done'?'💛':'🔧',215)
   }
 }
 function draw(t){
@@ -226,6 +282,12 @@ function draw(t){
     const demo=bounce?Math.abs(Math.sin(t*4))*Math.min(40,h*.07):0
     c.fillStyle='#15395155';c.beginPath();c.ellipse(500,h*.72,120,11,0,0,7);c.fill()
     at(500,h*.72-demo,Math.min(h>1000?3.6:1.8,h/(bounce?370:325)),()=>truck(colors[data.color],t,data.spring||mode==='win'&&s.n===2,Math.sin(t*4)*3))
+    if(mode==='win'){
+      at(240,h*.72-demo*.6,1.04,()=>{
+        truck(s.n===3?'#ffba23':'#ffd132',t)
+        if(s.n===6)box(-95,-128,98,65,8,'#ed8126',4)
+      })
+    }
     if(mode==='win')for(let i=0;i<65;i++)box((i*139)%1000,(t*135+i*57)%h,11,18,3,colors[i%4])
     return
   }
@@ -257,6 +319,16 @@ function draw(t){
   const offsets=[-53,53].map(d=>s.ground?clamp(s.y-height(s,s.x+d)+d*Math.sin(s.angle),-19,19):0)
   c.fillStyle='#16395a40';c.beginPath()
   c.ellipse(s.x,-floorAt(s,s.x)+3,88,8,-s.angle,0,Math.PI*2);c.fill()
+  for(const [stamp,color] of [[s.splash,'#52cfff'],[s.land,'#ffe4a2'],[s.bonus,'#ffce24']]){
+    const age=s.time-stamp
+    if(!(age>=0&&age<.64))continue
+    for(let i=0;i<14;i++){
+      const x=s.x+(i%2?1:-1)*(45+age*(90+i*16))
+      const y=-s.y-12-Math.sin(age*4.9)*(40+13*(i%7))
+      if(stamp===s.bonus)label('★',x,y-80,28,color)
+      else dot(x,y,(1-age)*12,color)
+    }
+  }
   if(s.v>340){
     for(let i=0;i<5;i++){
       const length=(s.v-340)*.45
@@ -264,9 +336,9 @@ function draw(t){
       box(s.x-105-trail-length,-s.y-25-i*19,length,4,2,'#ffffffad')
     }
   }
-  at(s.x,-s.y,1,()=>truck(colors[data.color],s.roll,data.spring,s.squish*(data.spring?1.35:1),s.mission==='wheel',s.angle,offsets))
+  at(s.x,-s.y,1,()=>truck(colors[data.color],s.roll,data.spring,s.squish*(data.spring?1.35:1),s.mission==='wheel'&&!s.repair,s.angle,offsets,false,true))
   c.restore()
-  if(s.notice>0){
+  if(s.notice>0&&caption.hidden){
     const size=Math.min(1.8,Math.max(1,h/850))
     at(500,Math.max(112,h*.15),size,()=>{
       box(-211,-25,422,50,24,ink)

@@ -1,5 +1,5 @@
 const saveKey='monster-trip-v1'
-const fresh=()=>({version:2,completed:0,stars:[],color:0,spring:false,sound:true,trip:null})
+const fresh=()=>({version:2,completed:0,stars:[],color:0,spring:false,sound:true,voice:true,music:false,trip:null})
 function decode(raw,onError=()=>{}){
   if(raw===null)return fresh()
   try{
@@ -19,7 +19,14 @@ function decode(raw,onError=()=>{}){
       t!==null&&(!int(t.n,Math.min(6,a.completed+1))||!t.n||!checkpoints(t.n).includes(t.flag)||
       !['start','wheel','hook','done'].includes(t.mission)||
       t.mission==='wheel'&&t.n!==3||t.mission==='hook'&&t.n!==4||
-      t.mission==='start'&&t.flag>({2:14300,3:13300,4:17900,5:18000}[t.n]??ends[t.n]))) throw Error()
+      t.mission==='start'&&t.flag>({2:14300,3:14700,4:17900,5:18000}[t.n]??ends[t.n]))) throw Error()
+    a.voice=a.voice??a.sound
+    a.music=a.music===true
+    if(t){
+      if(t.n===3&&t.mission==='wheel'&&t.flag>19000)t.flag=15800
+      t.events=Array.isArray(t.events)?t.events.filter(id=>typeof id==='string'):[]
+      t.upper=t.upper===true
+    }
     a.stars=[...new Set(a.stars)]
     return a
   }catch{onError();return fresh()}

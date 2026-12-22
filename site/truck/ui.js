@@ -4,15 +4,12 @@ const stars=n=>[0,1,2].map(i=>data.stars.includes(n+':'+i)?'★':'☆').join('')
 const groupStars=n=>[0,1,2].map(i=>stars(firstStage(n)+i)).join(' ')
 const btn=(id,title,cls='',disabled=false)=>'<button data-id="'+id+'" class="'+cls+'" '+(disabled?'disabled':'')+'>'+title+'</button>'
 const back=()=>btn('home','⌂ Меню','back')
-const sound=()=>btn('sound',data.sound?'🔊 Звук':'🔇 Без звуку')
+const sound=()=>'<div class="channels">'+[['voice','Голос'],['sound','Ефекти'],['music','Музика']].map(([key,name])=>btn(key,(data[key]?'🔊 ':'🔇 ')+name)).join('')+'</div>'
 function show(next){
   mode=next;clearInput();previous=acc=0
+  document.body.dataset.screen=mode
   $('section').hidden=mode!=='ride'
-  if(audio){
-    motorTone()
-    if(mode==='pause'||!data.sound)audio.suspend()
-    else if(!document.hidden)audio.resume()
-  }
+  syncAudio()
   let html=''
   if(mode==='home'){
     html='<h1 class="top">МОНСТР-ТРАК<br><b>Велика пригода</b></h1><a class="back" href="../index.html">‹ Каталог</a>'+btn('settings','⚙️','corner')+
@@ -43,11 +40,12 @@ main.onclick=e=>{
   const id=e.target.closest('button')?.dataset.id
   if(!id)return
   unlock()
+  if(id==='map'&&mode==='home'){show('map');say('hero_hello');return}
   if(id.startsWith('track'))return start(Number(id.slice(5)))
   if(id==='resume')return start(data.trip.n,data.trip)
   if(id==='return'){restore(s);return show('ride')}
   if(id==='offline')return pending?applyUpdate():prepare()
-  if(id==='sound'){data.sound=!data.sound;if(data.sound)unlock()}
+  if(['voice','sound','music'].includes(id))data[id]=!data[id]
   else if(id==='reset'){if(confirm('Видалити всі зірки та відкриті траси?'))data=fresh()}
   else if(id.startsWith('color'))data.color=Number(id.slice(5))
   else if(id==='spring'||id==='normal')data.spring=id==='spring'
@@ -63,7 +61,7 @@ function updateHUD(){
     speedometer.textContent=reading
     speedometer.classList.toggle('fast',speed>=80)
   }
-  const icon=action(), prompt=icon==='🪝'||icon==='🔧'
+  const icon=action(), prompt=icon==='🪝'||icon==='🔧'||icon==='🌉'
   act.hidden=!icon
   if(act.textContent!==icon)act.textContent=icon
   act.style.setProperty('--ready',(prompt?100:100-s.cool*100/jumpDelay())+'%')
@@ -88,12 +86,17 @@ function statusMessage(msg){
   if($('#offline'))$('#offline').textContent=msg
 }
 async function prepare(){
+  if(!await bankReady){
+    bankReady=decodeBank()
+    return statusMessage('Голос недоступний · Повторити')
+  }
   if(!document.querySelector('link[rel=manifest]'))return statusMessage('Локальна версія · можна грати без інтернету')
   if(document.querySelector('script[src]'))return statusMessage('Офлайн доступний у збірці Pages')
   if(!navigator.serviceWorker||location.protocol==='file:')return statusMessage('Для офлайн-підготовки відкрийте через HTTPS або localhost')
   try{
-    const reg=await navigator.serviceWorker.register('./sw.js')
-    if(reg.active&&!reg.waiting&&!reg.installing)await reg.update().catch(()=>{})
+    const current=await navigator.serviceWorker.getRegistration('./')
+    const reg=current?.scope===new URL('./',location.href).href
+      ? current : await navigator.serviceWorker.register('./sw.js')
     const check=async()=>{
       if(reg.waiting&&reg.active){
         pending=reg.waiting;return statusMessage('Оновити гру ↻')
@@ -108,10 +111,11 @@ async function prepare(){
       }
       const active=(await navigator.serviceWorker.ready).active
       const port=new MessageChannel()
-      port.port1.onmessage=e=>statusMessage(e.data?'Готово до гри без інтернету':'Кеш неповний · Повторити')
+      port.port1.onmessage=e=>!pending&&statusMessage(e.data?'Готово до гри без інтернету · з голосом':'Кеш неповний · Повторити')
       active.postMessage('verify',[port.port2])
     }
     reg.onupdatefound=check
+    if(reg.active&&navigator.onLine&&!reg.waiting&&!reg.installing)reg.update().catch(()=>{})
     await check()
   }catch{statusMessage('Не вдалося зберегти гру · Повторити')}
 }
@@ -119,6 +123,6 @@ function applyUpdate(){
   navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true})
   pending.postMessage('activate')
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden)audio?.suspend()})
+document.addEventListener('visibilitychange',()=>{if(document.hidden)syncAudio()})
 document.oncontextmenu=e=>e.preventDefault()
 show('home');prepare();requestAnimationFrame(frame)
