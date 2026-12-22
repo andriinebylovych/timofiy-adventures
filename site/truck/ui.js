@@ -55,7 +55,14 @@ main.onclick=e=>{
   save();show(mode)
 }
 $('#pause').onclick=()=>show('pause')
+const speedometer=$('#speed')
 function updateHUD(){
+  const speed=Math.round(Math.abs(s.v)/5)
+  const reading=speed+' км/год'
+  if(speedometer.textContent!==reading){
+    speedometer.textContent=reading
+    speedometer.classList.toggle('fast',speed>=80)
+  }
   const icon=action(), prompt=icon==='🪝'||icon==='🔧'
   act.hidden=!icon
   if(act.textContent!==icon)act.textContent=icon

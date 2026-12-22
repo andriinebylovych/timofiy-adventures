@@ -257,6 +257,13 @@ function draw(t){
   const offsets=[-53,53].map(d=>s.ground?clamp(s.y-height(s,s.x+d)+d*Math.sin(s.angle),-19,19):0)
   c.fillStyle='#16395a40';c.beginPath()
   c.ellipse(s.x,-floorAt(s,s.x)+3,88,8,-s.angle,0,Math.PI*2);c.fill()
+  if(s.v>340){
+    for(let i=0;i<5;i++){
+      const length=(s.v-340)*.45
+      const trail=(s.time*420+i*41)%135
+      box(s.x-105-trail-length,-s.y-25-i*19,length,4,2,'#ffffffad')
+    }
+  }
   at(s.x,-s.y,1,()=>truck(colors[data.color],s.roll,data.spring,s.squish*(data.spring?1.35:1),s.mission==='wheel',s.angle,offsets))
   c.restore()
   if(s.notice>0){

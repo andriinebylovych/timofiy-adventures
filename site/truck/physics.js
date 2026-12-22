@@ -1,6 +1,6 @@
 // Track coordinates follow the carrier during boarding. The road moves by -scroll.
 // v is relative to the deck on board, relative to the road elsewhere.
-const dt = 1/120
+const dt = 1/120, topSpeed=560
 const clamp = (x,a,b)=>Math.min(b,Math.max(a,x))
 const approach = (x,target,d)=>x+clamp(target-x,-d,d)
 const deck = [[9400,0],[9930,120],[13200,120],[14000,305],[14130,305],[14131,null],[14230,null],[14231,290],[17400,290],[18000,140]]
@@ -30,7 +30,7 @@ function restore(s,x=s.flag){
     s.front=x>=17300?1:0
   }
   Object.assign(s,{x,y:floorAt(s,x),v:0,vy:0,angle:0,spin:0,ground:true,
-    squish:0,reverse:0,flip:0,cam:x,cy:floorAt(s,x),stuck:0})
+    squish:0,throttle:false,boostWait:0,reverse:0,flip:0,cam:x,cy:floorAt(s,x),stuck:0})
 }
 function drive(s,k,event){
   const carrier=s.n===5, x=s.x
@@ -40,8 +40,8 @@ function drive(s,k,event){
   const speed=carrier ? 65*clamp(Math.min(x-8650,19000-x)/450,0,1) : 0
   s.scroll+=speed*dt
   if(carrier){
-    s.rear=approach(s.rear,x>8790?1:0,dt*.6)
-    s.front=approach(s.front,x>16750?1:0,dt*.6)
+    s.rear=approach(s.rear,x>8790?1:0,dt*1.25)
+    s.front=approach(s.front,x>16750?1:0,dt*1.25)
   }
   if(s.flip){
     s.flip-=dt
@@ -50,13 +50,29 @@ function drive(s,k,event){
   }
   const mud=s.n===4 && muddy(x)
   s.reverse=k.left && s.v<=0?s.reverse+dt:0
-  const target=k.left?(s.reverse>.22?-95:0):k.right?(mud?145:250):0
-  s.v=approach(s.v,target,dt*(mud?90:k.left?490:260))
+  // Quick take-off, then progressively less thrust. Pumping the pedal adds
+  // a short impulse, but never stacks above the same speed limit.
+  const gas=k.right&&!k.left
+  s.boostWait=Math.max(0,s.boostWait-dt)
+  if(gas&&!s.throttle&&!s.boostWait&&s.ground&&s.v>80&&!mud){
+    s.v=Math.min(topSpeed,s.v+55)
+    s.boostWait=.42
+  }
+  s.throttle=gas
+  if(k.left)s.v=approach(s.v,s.reverse>.35?-95:0,dt*680)
+  else if(!gas)s.v=approach(s.v,0,dt*(s.ground?245:65))
+  else {
+    const cap=mud?210:topSpeed
+    const thrust=s.v<165?290:22+85*(1-s.v/topSpeed)
+    const grade=s.ground?Math.sin(s.angle):0
+    const acceleration=s.v>cap?330:Math.max(12,thrust-90*grade)
+    s.v=approach(s.v,cap,dt*acceleration)
+  }
   const dx=(s.v-(on?0:speed))*dt
   s.x=clamp(x+dx,checkpoints(s.n)[0],s.limit??ends[s.n])
-  if(carrier && on!==(s.x>=9400 && s.x<18000)) s.v+=on?speed:-speed
+  if(carrier && on!==(s.x>=9400 && s.x<18000)) s.v=clamp(s.v+(on?speed:-speed),-160,topSpeed)
   s.roll+=(s.x-x+(on?0:speed*dt))/37
-  if(s.x===s.limit && s.v>0)s.v=0
+  if(s.x===s.limit && s.limit<ends[s.n] && s.v>0)s.v=0
   const h=floorAt(s,s.x), slope=Math.atan2(height(s,s.x+53)-height(s,s.x-53),106)
   if(carrier && x<14072 && s.x>=14072 && s.ground){
     s.v=Math.max(210,s.v); s.vy=330; s.ground=false

@@ -52,3 +52,5 @@ small:empty{display:none}
   #hud{font-size:4vw}
   #offline{font-size:3.3vw}
 }
+#speed{position:absolute;top:0;right:max(12vw,68px);padding:.8vh 1.4vw;border-radius:16px;background:#16395a;color:white;font-size:min(3.8vh,3.6vw);font-variant-numeric:tabular-nums;pointer-events:none}
+#speed.fast{background:#ffda32;color:#16395a}

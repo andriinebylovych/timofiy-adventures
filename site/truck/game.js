@@ -1,6 +1,7 @@
 let data=loadGame(), s, mode='home'
 function start(n,trip,chain=false){
   if(n===3&&data.completed<3)data.spring=true
+  const entrySpeed=chain?s.v:0
   s={n,soft:data.spring,flag:trip?.flag??checkpoints(n)[0],mission:trip?.mission??'start',objects:obstacles(n),
     roll:0,scroll:0,rear:0,front:0,time:0,cool:0,repair:0,notice:0,upper:false}
   s.farthest=s.flag
@@ -9,7 +10,8 @@ function start(n,trip,chain=false){
   if(n===2&&s.mission==='done')s.objects.find(o=>o.x===14300).hit=-1
   checkpoint()
   if(chain){
-    s.v=210
+    s.v=entrySpeed
+    s.throttle=true
     tell(n===3&&data.spring?'⬆ Пружинні колеса!':tracks[n][1]+' '+tracks[n][0])
   }else show('ride')
 }

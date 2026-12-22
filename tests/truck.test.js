@@ -90,3 +90,22 @@ test('truck: legacy saves keep stars and resume inside the shortened stage',()=>
   assert.equal(a.trip.flag,15800);assert.equal(a.trip.mission,'wheel')
   assert.equal(a.stars[0],'1:1')
 `))
+test('truck: holding gas keeps accelerating, taps add thrust and release slows',()=>run(`
+  const a={n:5,flag:10100,scroll:0,roll:0}
+  restore(a)
+  const speed=[]
+  for(let second=0;second<7;second++){
+    for(let i=0;i<120;i++)drive(a,{right:true},effect)
+    speed.push(a.v)
+  }
+  assert.ok(speed.every((v,i)=>!i||v>speed[i-1]))
+  assert.ok(speed[6]>speed[0]*2)
+  drive(a,{},effect)
+  assert.ok(a.v<speed[6])
+  drive(a,{right:true},effect)
+  assert.ok(a.v>speed[6]+40)
+  for(let i=0;i<600;i++){
+    drive(a,{right:i%45!==0},effect)
+    assert.ok(a.v<=topSpeed)
+  }
+`))

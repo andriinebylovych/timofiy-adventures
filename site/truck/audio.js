@@ -12,8 +12,8 @@ function unlock(){
 function motorTone(){
   if(!audio)return
   const v=mode==='ride'&&data.sound?Math.abs(s.v):0
-  motor.frequency.value=47+v*.32
-  gain.gain.value=v*.00012
+  motor.frequency.value=47+v*.24
+  gain.gain.value=Math.min(.036,v*.0001)
 }
 function effect(name){
   if(!audio||!data.sound||voices>=4)return
