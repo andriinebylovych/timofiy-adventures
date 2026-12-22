@@ -16,7 +16,7 @@ for(const button of document.querySelectorAll('[data-drive]')){
 }
 onkeydown=e=>{
   if(mode!=='ride'&&mode!=='pause') return
-  const key={ArrowRight:'right',KeyD:'right',ArrowLeft:'left',KeyA:'left',Space:'action',Escape:'pause',KeyP:'pause'}[e.code]
+  const key={ArrowRight:'right',KeyD:'right',ArrowLeft:'left',KeyA:'left',ArrowUp:'action',KeyW:'action',Space:'action',Escape:'pause',KeyP:'pause'}[e.code]
   if(!key)return
   e.preventDefault()
   if(e.repeat)return
@@ -33,7 +33,4 @@ function interrupt(){
 }
 onblur=interrupt
 document.onvisibilitychange=()=>{if(document.hidden) interrupt()}
-onresize=()=>{
-  clearInput()
-  if(innerHeight>innerWidth)interrupt()
-}
+onresize=clearInput

@@ -1,6 +1,6 @@
 // Track coordinates follow the carrier during boarding. The road moves by -scroll.
 // v is relative to the deck on board, relative to the road elsewhere.
-const dt = 1/120, finish = 28800
+const dt = 1/120
 const clamp = (x,a,b)=>Math.min(b,Math.max(a,x))
 const approach = (x,target,d)=>x+clamp(target-x,-d,d)
 const deck = [[9400,0],[9930,120],[13200,120],[14000,305],[14130,305],[14131,null],[14230,null],[14231,290],[17400,290],[18000,140]]
@@ -14,7 +14,7 @@ function profile(points,x){
 function height(s,x){
   if(s.n===5 && x>=8500 && x<=19000){
     if(x<9400) return 0
-    if(x>18000) return Math.min(140,(19000-x)*.14)
+    if(x>18000) return Math.min(140,(19000-x)*.14)+profile([[18210,0],[18430,72],[18450,72],[18630,0]],x)
     if(x<9930)return profile([[9400,300*(1-s.rear)],deck[1]],x)
     if(x>17400)return profile([[17400,290],[18000,140+300*(1-s.front)]],x)
     return profile(deck,x)
@@ -53,7 +53,7 @@ function drive(s,k,event){
   const target=k.left?(s.reverse>.22?-95:0):k.right?(mud?145:250):0
   s.v=approach(s.v,target,dt*(mud?90:k.left?490:260))
   const dx=(s.v-(on?0:speed))*dt
-  s.x=clamp(x+dx,0,s.limit??finish)
+  s.x=clamp(x+dx,checkpoints(s.n)[0],s.limit??ends[s.n])
   if(carrier && on!==(s.x>=9400 && s.x<18000)) s.v+=on?speed:-speed
   s.roll+=(s.x-x+(on?0:speed*dt))/37
   if(s.x===s.limit && s.v>0)s.v=0
@@ -85,6 +85,6 @@ function drive(s,k,event){
   if(Math.abs(s.angle)>1.58) s.flip=1.5
   s.cam+=(s.x-s.cam)*dt*6
   s.cy+=(Math.max(-70,s.y)-s.cy)*dt*4
-  s.stuck=k.right&&!k.left&&s.x===x&&x< (s.limit??finish)-1?s.stuck+dt:0
+  s.stuck=k.right&&!k.left&&s.x===x&&x< (s.limit??ends[s.n])-1?s.stuck+dt:0
   if(s.stuck>3)restore(s)
 }

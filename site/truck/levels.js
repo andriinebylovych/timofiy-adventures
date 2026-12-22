@@ -1,15 +1,15 @@
 // One-based IDs: title, map illustration, mission badge, surface, soil, star positions.
 const tracks=[
   null,
-  ['Перша поїздка','🏡','🏁','#8ed455','#478947',[3500,12900,23900]],
-  ['Іграшкове звалище','🚗','💥','#efa44a','#995e49',[5200,11400,24900]],
-  ['Стрибучий каньйон','🏜️','🛞','#ffad60','#bf5741',[3850,15200,23200]],
-  ['Багнюка й рятувальник','🌲','🪝','#7fc752','#795039',[4100,12900,25500]],
-  ['Поїздка на автовозі','🚛','🚚','#7bced2','#486383',[5100,15300,25100]],
-  ['Самоскид-Буркотун','🚧','🔧','#fac347','#945441',[4800,12800,23900]]
+  ['Перша поїздка','🏡','🏁','#8ed455','#478947',[800,1750,2770]],
+  ['Іграшкове звалище','🚗','💥','#efa44a','#995e49',[9960,11400,13500]],
+  ['Стрибучий каньйон','🏜️','🛞','#ffad60','#bf5741',[12650,15200,16100]],
+  ['Багнюка й рятувальник','🌲','🪝','#7fc752','#795039',[16500,17520,19000]],
+  ['Поїздка на автовозі','🚛','🚚','#7bced2','#486383',[10500,14350,16700]],
+  ['Самоскид-Буркотун','🚧','🔧','#fac347','#945441',[1300,3100,4800]]
 ]
 const colors=['#ff5040','#1dacff','#ae6aff','#65cd36']
-const dumps=[6150,13700,21700]
+const dumps=[1350,3050,4650]
 // The load is deposited before the player reaches it and stays when reversing.
 function pile(s,i){
   return clamp(((s.farthest??0)-dumps[i]+485)/230,0,1)
@@ -18,29 +18,49 @@ const muddy=x=>x%4700>3050 && x%4700<3930 || Math.abs(x-17800)<280
 const fork=[[10200,0],[10900,165],[11900,165],[12600,0]]
 function terrain(s,x){
   const n=s.n
-  const waves=(Math.sin(x/260)*30+Math.cos(x/97)*10)*clamp(Math.min(x,finish-400-x)/500,0,1)
+  const waves=(Math.sin(x/260)*30+Math.cos(x/97)*10)*clamp(Math.min(x,ends[n]-300-x)/500,0,1)
   if(n===5 && x>7900 && x<19600) return waves*clamp((Math.abs(x-13750)-5250)/500,0,1)
   if(n===2 && x>=10200 && x<=12600 && s.upper) return waves+profile(fork,x)
   if(n===6) return waves+dumps.reduce((h,d,i)=>h+pile(s,i)*Math.max(0,105-Math.abs(x-d)*.45),0)
   const p=x%4700
   if(n===3 && x<27600) return waves+profile([[2400,0],[2700,55],[2730,55],[2770,-64],[3000,-64],[3300,0]],p)
   if(n===4) return waves+(p>1400&&p<2500?Math.sin((p-1400)*Math.PI/1100)*45:0)
-  if(n===2 && Math.abs(x-19100)<250) return waves+Math.max(0,65-Math.abs(x-19100)*.38)
-  return waves+profile([[2010,0],[2270,76],[2310,76],[2520,0]],p)
+  if(n===2 && Math.abs(x-14300)<250) return waves+Math.max(0,65-Math.abs(x-14300)*.38)
+  for(const lip of ramps[n]){
+    if(x>=lip-240&&x<=lip+180)return waves+profile([[-240,0],[-20,83],[0,83],[180,0]],x-lip)
+  }
+  return waves
 }
-const flags=[0,5800,8720,10100,12500,14800,17300,20500,26400]
-function checkpoints(n){
-  return n===5?flags:[0,5800,11600,17200,23000,26700]
+
+// Retain the six scenery IDs and local landmarks, but chain them in two rides.
+const adventures=[
+  {title:'Стрибки та пригоди',first:1},
+  {title:'Великий порятунок',first:4}
+]
+const firstStage=n=>n<=3?1:4
+const ends=[0,3700,14900,17100,19500,18900,6400]
+const flags=[[],[0,1900],[9500,12650],[11900,14000,15800],
+  [15500,17200],[8500,10100,12500,14800,17300],[0,2450,5050]]
+const checkpoints=n=>flags[n]
+const ramps=[[],[690,1640,2660,3370],[9900,13050,13800],[],[],[18450],[]]
+function progress(n,x){
+  const first=firstStage(n)
+  let distance=0,total=0
+  for(let i=first;i<first+3;i++){
+    const length=ends[i]-flags[i][0]
+    total+=length
+    distance+=i<n?length:i===n?x-flags[i][0]:0
+  }
+  return Math.floor(distance*100/total)
 }
 function obstacles(n){
   const list=[]
-  for(let i=0;i<6;i++){
-    if(n===5 && i>=2 && i<=3)continue
-    for(const offset of [950,3580]){
-      const x=i*4700+offset
-      if(n===1||n===2||n===5) list.push({x,type:n===2&&offset===950?'tire':'box'})
-    }
+  const groups=[[],[290,1020,1350,1990,2350,2970],[9660,10700,11700,12800,13400],
+    [12480,13600,14500,15650],[15950,16850,18800],
+    [9740,10600,11400,12400,13200,15100,16100,17000,18400],[540,2110,3800]]
+  for(const [i,x] of groups[n].entries()){
+    for(let j=0;j<2+i%2;j++)list.push({x:x+j*69,type:n===2&&i%2?'tire':'box'})
   }
-  if(n===2)for(const x of [4200,8750,16100,19100,22200,26600])list.push({x,type:'toy'})
+  if(n===2)for(const x of [10300,11300,12200,13200,14300])list.push({x,type:'toy'})
   return list
 }

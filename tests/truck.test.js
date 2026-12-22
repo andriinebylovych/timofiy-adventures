@@ -15,7 +15,7 @@ test('truck: unlocks, unique stars and recovery',()=>run(`
   collect(data,'1:0');collect(data,'1:0')
   complete(data,1);complete(data,2);complete(data,1)
   assert.equal(data.stars.length,1);assert.equal(data.completed,2)
-  data.trip={n:3,flag:17200,mission:'wheel'}
+  data.trip={n:3,flag:14000,mission:'wheel'}
   assert.equal(decode(JSON.stringify(data)).trip.mission,'wheel')
 `))
 test('truck: carrier follows, jumps and recovers in deck coordinates',()=>run(`
@@ -34,14 +34,14 @@ test('truck: carrier follows, jumps and recovers in deck coordinates',()=>run(`
 `))
 test('truck: all missions reachable with pedals and actions',()=>run(`
   function show(next){mode=next}
-  for(let n=1;n<=6;n++){
+  for(const n of [1,4]){
     start(n)
     for(let i=0;i<24000&&mode==='ride';i++){
-      if(action()==='🔧'||action()==='🪝'||n===3&&s.x%4700>2480&&s.x%4700<2550)ability()
+      if(action()==='🔧'||action()==='🪝'||s.n===3&&s.x%4700>2480&&s.x%4700<2550)ability()
       step()
     }
     assert.equal(mode,'win',n+': '+s.x+' '+s.mission)
-    assert.equal(data.completed,n)
+    assert.equal(data.completed,n+2);assert.ok(s.n===n+2)
   }
 `))
 test('truck: braking beats gas, reverse waits, a rollover resets',()=>run(`
@@ -59,11 +59,34 @@ test('truck: braking beats gas, reverse waits, a rollover resets',()=>run(`
 test('truck: resume wheel, tow and repair states; replay preserves rewards',()=>run(`
   function show(next){mode=next}
   data.completed=6
-  for(const [n,flag,mission] of [[3,17200,'wheel'],[4,17200,'hook'],[6,26700,'done']]){
+  for(const [n,flag,mission] of [[3,14000,'wheel'],[4,17200,'hook'],[6,5050,'done']]){
     data.trip={n,flag,mission}
     start(n,decode(JSON.stringify(data)).trip)
     assert.equal(s.x,flag);assert.equal(s.mission,mission)
-    for(let i=0;i<10000&&mode==='ride';i++)step()
+    for(let i=0;i<14000&&mode==='ride';i++){if(action()==='🔧')ability();step()}
     assert.equal(mode,'win');assert.equal(s.reward,false)
   }
+`))
+test('truck: first ride jumps immediately and chains three short stages',()=>run(`
+  function show(next){mode=next}
+  start(1)
+  assert.equal(data.spring,false)
+  ability();step()
+  assert.ok(s.vy>0&&!s.ground)
+  const vy=s.vy
+  ability();assert.equal(s.vy,vy)
+  let jumps=0
+  for(let i=0;i<8000&&mode==='ride';i++){
+    const ground=s.ground
+    step()
+    if(s.n===1&&ground&&!s.ground)jumps++
+  }
+  assert.ok(jumps>=4);assert.equal(mode,'win');assert.equal(s.n,3)
+  assert.ok(data.spring);assert.equal(data.completed,3)
+`))
+test('truck: legacy saves keep stars and resume inside the shortened stage',()=>run(`
+  const old={...fresh(),version:1,completed:2,stars:['1:1'],trip:{n:3,flag:23000,mission:'wheel'}}
+  const a=decode(JSON.stringify(old))
+  assert.equal(a.trip.flag,15800);assert.equal(a.trip.mission,'wheel')
+  assert.equal(a.stars[0],'1:1')
 `))

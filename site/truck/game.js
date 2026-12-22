@@ -1,14 +1,17 @@
 let data=loadGame(), s, mode='home'
-function start(n,trip){
+function start(n,trip,chain=false){
   if(n===3&&data.completed<3)data.spring=true
-  s={n,soft:data.spring,flag:trip?.flag??0,mission:trip?.mission??'start',objects:obstacles(n),
+  s={n,soft:data.spring,flag:trip?.flag??checkpoints(n)[0],mission:trip?.mission??'start',objects:obstacles(n),
     roll:0,scroll:0,rear:0,front:0,time:0,cool:0,repair:0,notice:0,upper:false}
   s.farthest=s.flag
   restore(s)
   if(n===3&&data.spring)tell('⬆ Пружини · підскок')
-  if(n===2&&s.mission==='done')s.objects.find(o=>o.x===19100).hit=-1
+  if(n===2&&s.mission==='done')s.objects.find(o=>o.x===14300).hit=-1
   checkpoint()
-  show('ride')
+  if(chain){
+    s.v=210
+    tell(n===3&&data.spring?'⬆ Пружинні колеса!':tracks[n][1]+' '+tracks[n][0])
+  }else show('ride')
 }
 function checkpoint(){
   data.trip={n:s.n,flag:s.flag,mission:s.mission}
@@ -25,31 +28,31 @@ function mission(stage){
 }
 function action(){
   if(s.n===4&&s.mission==='start'&&Math.abs(s.x-17900)<185)return '🪝'
-  if(s.n===6&&s.mission!=='done'&&s.x>27100)return '🔧'
-  return data.spring?'⬆':''
+  if(s.n===6&&s.mission!=='done'&&s.x>5360)return '🔧'
+  return '⬆'
 }
+const jumpDelay=()=>data.spring?1.05:1.3
 function ability(){
   if(mode!=='ride'||s.flip)return
   if(action()==='🪝')mission('hook')
   else if(action()==='🔧'){if(!s.repair)s.repair=1.8}
-  else if(data.spring&&s.ground&&!s.cool){
-    s.ground=false;s.vy=436;s.cool=3
+  else if(s.ground&&!s.cool&&!s.repair){
+    s.ground=false;s.vy=data.spring?515:414;s.cool=jumpDelay()
     effect('jump');tell('✨ Оце стрибок!')
   }
 }
 function step(){
-  const n=s.n, k=pedals(), done=s.mission==='done'
+  const n=s.n, finish=ends[n], k=pedals(), done=s.mission==='done'
   s.time+=dt;s.notice-=dt;s.cool=Math.max(0,s.cool-dt)
-  s.limit=done?finish:({2:19100,3:s.mission==='start'?13300:26450,4:s.mission==='hook'?finish:17900,6:27250}[n]??finish)
+  s.limit=done?finish:({2:14300,3:s.mission==='start'?13300:16600,4:s.mission==='hook'?finish:17900,6:5500}[n]??finish)
   const old=s.x
   if(n===2 && old<10200)s.upper=s.v>155
   if(n===2 && old>12600)s.upper=false
   drive(s,s.repair?{}:k,effect)
   const x=s.x
   s.farthest=Math.max(s.farthest,x)
-  if(s.ground && old%4700<2310 && x%4700>=2310 && x-old>0 && s.v>130 &&
-      (n===1||n===2||n===5&&(x<7900||x>19600))){
-    s.ground=false;s.vy=275
+  if(s.ground && s.v>130 && ramps[n].some(lip=>old<lip&&x>=lip)){
+    s.ground=false;s.vy=347;effect('jump')
   }
   for(const flag of checkpoints(n))if(x>=flag&&flag>s.flag){s.flag=flag;checkpoint();effect('flag')}
   tracks[n][5].forEach((p,i)=>{
@@ -62,10 +65,10 @@ function step(){
     o.hit=s.time;effect('crush');s.squish=10
   }
   if(!done){
-    if(n===2 && s.objects.some(o=>o.x===19100&&o.hit))mission('done')
+    if(n===2 && s.objects.some(o=>o.x===14300&&o.hit))mission('done')
     if(n===3){
       if(s.mission==='start'&&Math.abs(x-13300)<100&&s.ground)mission('wheel')
-      if(x>=26450&&s.mission==='wheel'&&s.ground)mission('done')
+      if(x>=16600&&s.mission==='wheel'&&s.ground)mission('done')
     }
     if(n===4&&s.mission==='hook'&&x>=18600)mission('done')
     if(n===5&&x>=18000)mission('done')
@@ -77,10 +80,17 @@ function step(){
   }
   if(x===finish&&s.mission==='done'){
     s.reward=n>data.completed
-    complete(data,n);save();show('win');effect('win')
+    complete(data,n)
+    if(n%3!==0){
+      effect('star')
+      start(n+1,null,true)
+    }else{
+      save();show('win');effect('win')
+    }
   }
 }
 function starY(x){
   if(s.n===2&&x===11400)return terrain({...s,upper:true},x)+85
+  if(s.n===1)return height(s,x)+169
   return height(s,x)+(s.n===3&&x===15200?164:85)
 }

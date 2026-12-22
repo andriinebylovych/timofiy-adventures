@@ -157,7 +157,7 @@ function object(o){
   at(o.x,-height(s,o.x),1,()=>{
     if(age)c.scale(1,Math.max(.16,1-age*5))
     if(o.type==='toy'){
-      for(let i=0;i<(o.x===19100?3:2);i++){
+      for(let i=0;i<(o.x===14300?3:2);i++){
         const y=-i*47
         box(-51,y-32,102,26,8,i%2?'#ff7361':'#64daeb',3)
         box(-28,y-48,55,20,7,'#dfffff',3)
@@ -173,10 +173,10 @@ function drawMission(){
   const {n,x,mission:m}=s,bob=Math.sin(s.time*5)*9
   function marker(p,icon,h=185){label(icon,p,-height(s,p)-h+bob,56)}
   if(n===3&&x>14300&&x<15200)marker(15030,'⬆')
-  if(n===2&&m!=='done')marker(19100,'⬇️',240)
+  if(n===2&&m!=='done')marker(14300,'⬇️',240)
   if(n===3&&m==='start'){wheel(13300,-height(s,13300)-45,39);marker(13300,'⬇️')}
   if(n===3||n===4){
-    const p=n===3?26650:m==='start'?17780:m==='hook'?Math.max(17780,x-205):18400
+    const p=n===3?16800:m==='start'?17780:m==='hook'?Math.max(17780,x-205):18400
     const y=-height(s,p)+(n===4&&m==='start'?32:0)
     if(m==='hook')path([[p+53,y-30],[x-55,-s.y-35],[x-55,-s.y-29],[p+53,y-24]],ink)
     at(p,y,.69,()=>truck('#ffba23',s.roll))
@@ -184,7 +184,7 @@ function drawMission(){
     marker(p,m==='done'?'💛':n===3?'🛞':'🪝')
   }
   if(n===6){
-    const p=m==='done'?27450+Math.min(2200,(2-Math.max(0,s.notice))*1100):Math.min(27450,x+385)
+    const p=m==='done'?5700+Math.min(2200,(2-Math.max(0,s.notice))*1100):Math.min(5700,x+385)
     for(const [i,d] of dumps.entries()){
       if(!pile(s,i))marker(d,'⚠️')
       if(pile(s,i)>0&&x>d-950&&x<d+600){
@@ -204,7 +204,7 @@ function drawMission(){
       },m==='done'?-.65:s.repair?-.2*Math.sin(s.time*13):dumps.some((d,i)=>pile(s,i)>0&&pile(s,i)<1)?-.55:0)
     })
     if(s.repair)at(p-82,-height(s,p)-135,1,()=>label('🔧',0,0,62),Math.sin(s.time*11)*.65)
-    if(s.repair||x>26900)marker(p,m==='done'?'💛':'🔧',215)
+    if(s.repair||x>5200)marker(p,m==='done'?'💛':'🔧',215)
   }
 }
 function draw(t){
@@ -215,23 +215,26 @@ function draw(t){
   }
   c.setTransform(scale,0,0,scale,0,0);c.lineJoin='round'
   const riding=mode==='ride'||mode==='pause',n=riding?s.n:1
-  sky(w,h,riding?s.cam+s.scroll:t*32,n)
+  if(riding&&h>1000){
+    c.fillStyle=tracks[n][4];c.fillRect(0,0,w,h)
+    sky(w,h*.85,s.cam+s.scroll,n)
+  }else sky(w,h,riding?s.cam+s.scroll:t*32,n)
   if(!riding){
     if(mode==='map')return
     box(0,h*.72,w,h,0,'#438e70');box(0,h*.72,w,25,0,'#aedd53')
     const bounce=mode==='win'||mode==='garage'&&data.spring
     const demo=bounce?Math.abs(Math.sin(t*4))*Math.min(40,h*.07):0
     c.fillStyle='#15395155';c.beginPath();c.ellipse(500,h*.72,120,11,0,0,7);c.fill()
-    at(500,h*.72-demo,Math.min(1.8,h/(bounce?370:325)),()=>truck(colors[data.color],t,data.spring||mode==='win'&&s.n===2,Math.sin(t*4)*3))
+    at(500,h*.72-demo,Math.min(h>1000?3.6:1.8,h/(bounce?370:325)),()=>truck(colors[data.color],t,data.spring||mode==='win'&&s.n===2,Math.sin(t*4)*3))
     if(mode==='win')for(let i=0;i<65;i++)box((i*139)%1000,(t*135+i*57)%h,11,18,3,colors[i%4])
     return
   }
-  const zoom=Math.min(1,h/525), left=Math.floor(s.cam-400/zoom),right=s.cam+900/zoom
-  c.save();c.translate(300,h*.71);c.scale(zoom,zoom);c.translate(-s.cam,s.cy)
+  const zoom=Math.min(1.32,h/525), left=Math.floor(s.cam-400/zoom),right=s.cam+900/zoom
+  c.save();c.translate(300,h*(h>1000?.60:.71));c.scale(zoom,zoom);c.translate(-s.cam,s.cy)
   road(left,right,n)
   if(n===5)carrier(left,right)
   for(const p of checkpoints(n)){
-    if(!p||p<left||p>right)continue
+    if(p===checkpoints(n)[0]||p<left||p>right)continue
     box(p,-height(s,p)-150,7,150,3,ink)
     path([[p,-height(s,p)-150],[p+65,-height(s,p)-125],[p,-height(s,p)-99]],p<=s.flag?'#49eb81':'#ff6453',3)
   }
@@ -242,11 +245,25 @@ function draw(t){
     dot(p,y,44,'#fff6a666');label('★',p,y,85,ink);label('★',p,y,72,'#ffde20')
   })
   drawMission()
+  const finish=ends[n]
+  for(const lip of ramps[n]){
+    if(lip<left||lip>right)continue
+    at(lip-135,-height(s,lip-135)+13,1,()=>label('❯❯❯',0,0,26,ink),-.35)
+  }
+  if(n%3!==0)label(tracks[n+1][1]+' ➜',finish,-115,60,ink)
+  else {
   box(finish-100,-200,260,210,15,'#f66944',6);box(finish-72,-150,205,150,8,ink);label('🏁',finish+30,-208,80)
+  }
   const offsets=[-53,53].map(d=>s.ground?clamp(s.y-height(s,s.x+d)+d*Math.sin(s.angle),-19,19):0)
   c.fillStyle='#16395a40';c.beginPath()
   c.ellipse(s.x,-floorAt(s,s.x)+3,88,8,-s.angle,0,Math.PI*2);c.fill()
   at(s.x,-s.y,1,()=>truck(colors[data.color],s.roll,data.spring,s.squish*(data.spring?1.35:1),s.mission==='wheel',s.angle,offsets))
   c.restore()
-  if(s.notice>0){box(313,87,374,49,24,ink);label(s.msg,500,112,25)}
+  if(s.notice>0){
+    const size=Math.min(1.8,Math.max(1,h/850))
+    at(500,Math.max(112,h*.15),size,()=>{
+      box(-211,-25,422,50,24,ink)
+      label(s.msg,0,0,25)
+    })
+  }
 }

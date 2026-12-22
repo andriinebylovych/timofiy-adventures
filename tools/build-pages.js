@@ -64,6 +64,11 @@ const game = read('site/truck/index.html')
   .replace(/<script src="\.\/([a-z]+\.js)"><\/script>/g, (_, file) =>
     '<script>\n' + read('site/truck/' + file) + '\n</script>');
 fs.writeFileSync(path.join(truck, 'index.html'), game);
+// Local single-file edition beside the other games; installation belongs to Pages.
+const standalone = game
+  .replace(/<link rel="(?:manifest|apple-touch-icon)"[^>]+>/g, '')
+  .replace('../index.html', './pages/index.html');
+fs.writeFileSync(path.join(root, 'dist', 'monster-truck.html'), standalone);
 const hash = require('node:crypto').createHash('sha256').update(game);
 for (const file of ['192.png', '512.png', 'manifest.webmanifest']) {
   const content = fs.readFileSync(path.join(root, 'site/truck', file));
