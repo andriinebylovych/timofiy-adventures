@@ -12,6 +12,7 @@ function profile(points,x){
   return 0
 }
 function height(s,x){
+  if(s.pack)return packTerrain(s,x)
   if(s.n===5 && x>=8500 && x<=19000){
     if(x<9400) return 0
     if(x>18000) return Math.min(140,(19000-x)*.14)+profile([[18210,0],[18430,72],[18450,72],[18630,0]],x)
@@ -69,10 +70,10 @@ function drive(s,k,event){
     s.v=approach(s.v,cap,dt*acceleration)
   }
   const dx=(s.v-(on?0:speed))*dt
-  s.x=clamp(x+dx,checkpoints(s.n)[0],s.limit??ends[s.n])
+  s.x=clamp(x+dx,s.pack?s.flag:checkpoints(s.n)[0],s.limit??ends[s.n])
   if(carrier && on!==(s.x>=9400 && s.x<18000)) s.v=clamp(s.v+(on?speed:-speed),-160,topSpeed)
   s.roll+=(s.x-x+(on?0:speed*dt))/37
-  if(s.x===s.limit && s.limit<ends[s.n] && s.v>0)s.v=0
+  if(s.x===s.limit && s.limit<ends[s.n] && s.v>0 && (!s.pack||nextPoint()?.icon))s.v=0
   const h=floorAt(s,s.x), slope=Math.atan2(height(s,s.x+53)-height(s,s.x-53),106)
   if(carrier && x<14072 && s.x>=14072 && s.ground){
     s.v=Math.max(210,s.v); s.vy=330; s.ground=false

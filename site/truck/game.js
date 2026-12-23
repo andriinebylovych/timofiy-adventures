@@ -1,5 +1,6 @@
 let data=loadGame(), s, mode='home'
 function start(n,trip,chain=false){
+  if(n>6)return beginPack(episodes[n-7],trip)
   if(n===3&&data.completed<3)data.spring=true
   const entrySpeed=chain?s.v:0
   const events=new Set(chain?s.events:trip?.events)
@@ -25,6 +26,7 @@ function start(n,trip,chain=false){
   if(n===6&&s.mission!=='done')cue('dump_call','hero_help')
 }
 function checkpoint(){
+  if(s.pack)return packSave()
   data.trip={n:s.n,flag:s.flag,mission:s.mission,events:[...s.events],upper:s.upper}
   save()
 }
@@ -44,6 +46,7 @@ function mission(stage){
   }
 }
 function action(){
+  if(s.pack)return packAction()
   if(s.n===2&&s.x>=8050&&s.x<10200&&!s.upper)return '🌉'
   if(s.n===4&&s.mission==='start'&&Math.abs(s.x-17900)<185)return '🪝'
   if(s.n===6&&s.mission!=='done'&&s.x>5360)return '🔧'
@@ -52,6 +55,7 @@ function action(){
 const jumpDelay=()=>data.spring?1.05:1.3
 function ability(){
   if(mode!=='ride'||s.flip)return
+  if(s.pack&&usePackAction())return
   if(action()==='🌉'){s.upper=true;checkpoint();effect('flag')}
   else if(action()==='🪝')mission('hook')
   else if(action()==='🔧'){if(!s.repair)s.repair=1.8}
@@ -63,6 +67,7 @@ function ability(){
 function step(){
   const n=s.n, finish=ends[n], k=pedals(), done=s.mission==='done'
   s.time+=dt;s.notice-=dt;s.cool=Math.max(0,s.cool-dt)
+  if(s.pack)return packStep(k)
   s.limit=done?finish:({2:14300,3:s.mission==='start'?14700:19000,4:s.mission==='hook'?finish:17900,6:5500}[n]??finish)
   const old=s.x
   // Ease up at the stranded car so its missing wheel stays in view.

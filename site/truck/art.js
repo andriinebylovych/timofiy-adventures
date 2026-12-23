@@ -163,6 +163,12 @@ function carrier(left,right){
 }
 function object(o){
   const age=o.hit?s.time-o.hit:0
+  if(o.type==='foam'){
+    if(age>.48)return
+    const y=-height(s,o.x)
+    for(let i=0;i<5;i++)bubble(o.x+Math.cos(i)*35*(1+age*6),y-40-Math.sin(i)*24-age*140,30*(1-age*2))
+    return
+  }
   if(o.type==='tower'){
     if(age>1.15)return
     at(o.x,-height(s,o.x),1,()=>{
@@ -276,7 +282,7 @@ function draw(t){
     sky(w,h*.85,s.cam+s.scroll,n)
   }else sky(w,h,riding?s.cam+s.scroll:t*32,n)
   if(!riding){
-    if(mode==='map')return
+    if(mode==='map'||mode==='friends')return
     box(0,h*.72,w,h,0,'#438e70');box(0,h*.72,w,25,0,'#aedd53')
     const bounce=mode==='win'||mode==='garage'&&data.spring
     const demo=bounce?Math.abs(Math.sin(t*4))*Math.min(40,h*.07):0
@@ -291,8 +297,9 @@ function draw(t){
     if(mode==='win')for(let i=0;i<65;i++)box((i*139)%1000,(t*135+i*57)%h,11,18,3,colors[i%4])
     return
   }
-  const zoom=Math.min(1.32,h/525), left=Math.floor(s.cam-400/zoom),right=s.cam+900/zoom
+  const zoom=s.actor==='crane'?Math.min(.9,h/520):Math.min(1.32,h/525), left=Math.floor(s.cam-400/zoom),right=s.cam+900/zoom
   c.save();c.translate(300,h*(h>1000?.60:.71));c.scale(zoom,zoom);c.translate(-s.cam,s.cy)
+  if(s.pack)journeyBackdrop(left,right,w,h)
   road(left,right,n)
   if(n===5)carrier(left,right)
   for(const p of checkpoints(n)){
@@ -306,14 +313,15 @@ function draw(t){
     const y=-starY(p)+Math.sin(s.time*4)*7
     dot(p,y,44,'#fff6a666');label('★',p,y,85,ink);label('★',p,y,72,'#ffde20')
   })
-  drawMission()
+  if(s.pack)drawJourney(left,right)
+  else drawMission()
   const finish=ends[n]
   for(const lip of ramps[n]){
     if(lip<left||lip>right)continue
     at(lip-135,-height(s,lip-135)+13,1,()=>label('❯❯❯',0,0,26,ink),-.35)
   }
-  if(n%3!==0)label(tracks[n+1][1]+' ➜',finish,-115,60,ink)
-  else {
+  if(!s.pack&&n%3!==0)label(tracks[n+1][1]+' ➜',finish,-115,60,ink)
+  else if(!s.pack){
   box(finish-100,-200,260,210,15,'#f66944',6);box(finish-72,-150,205,150,8,ink);label('🏁',finish+30,-208,80)
   }
   const offsets=[-53,53].map(d=>s.ground?clamp(s.y-height(s,s.x+d)+d*Math.sin(s.angle),-19,19):0)
@@ -336,7 +344,8 @@ function draw(t){
       box(s.x-105-trail-length,-s.y-25-i*19,length,4,2,'#ffffffad')
     }
   }
-  at(s.x,-s.y,1,()=>truck(colors[data.color],s.roll,data.spring,s.squish*(data.spring?1.35:1),s.mission==='wheel'&&!s.repair,s.angle,offsets,false,true))
+  if(s.pack)drawPair()
+  else at(s.x,-s.y,1,()=>truck(colors[data.color],s.roll,data.spring,s.squish*(data.spring?1.35:1),s.mission==='wheel'&&!s.repair,s.angle,offsets,false,true))
   c.restore()
   if(s.notice>0&&caption.hidden){
     const size=Math.min(1.8,Math.max(1,h/850))

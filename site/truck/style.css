@@ -65,3 +65,16 @@ body[data-screen="map"] #caption{top:auto;bottom:4vh}
   body[data-screen="win"] #caption{top:29vh}
   .panel .row{flex-direction:column}
 }
+.album{display:grid;grid-template-columns:repeat(4,1fr);gap:2.5vh 1.5vw;width:min(94vw,1120px)}
+.album button{display:grid;place-items:center;grid-template-rows:42% 36% 22%;height:32vh;padding:1vh .7vw;font-size:min(3.5vh,1.95vw);line-height:1.1;background:linear-gradient(#c6f2ff 43%,#fffae6 43%)}
+.album b{font-size:min(9vh,7vw)}
+.album strong{color:#a55a15}
+.album .earned{background:linear-gradient(#ffda66 43%,#fff4ce 43%)}
+.hint{font-size:.8em;color:#16395a;background:#fff9dc;border-radius:14px;padding:.4em}
+@media(max-aspect-ratio:6/5){
+ .album{grid-template-columns:1fr 1fr;gap:1.5vh 3vw;width:91vw}
+ .album button{height:17vh;font-size:min(3.7vw,2.5vh)}
+ .album b{font-size:5.8vh}
+ [data-screen=friends] h2{font-size:5vw;margin-left:16vw}
+ [data-screen=map] .grid button{height:24vh}
+}

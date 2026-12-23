@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const fs = require('node:fs');
 function run(code) {
-  const sources = ['levels','physics','save','game'].map(file =>
+  const sources = ['levels','physics','friends','save','game'].map(file =>
     fs.readFileSync('site/truck/' + file + '.js','utf8')).join('\n');
   vm.runInNewContext(sources + '\n' + code, {
     assert, localStorage:{getItem:()=>null,setItem(){}}, effect(){}, say(){},
