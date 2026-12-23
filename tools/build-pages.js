@@ -6,7 +6,6 @@ const { root, read, load } = require('./project');
 const { renderStory } = require('./export');
 
 const artwork = {
-  'forest-chase': { icon: '🚙', interactive: true, game: true },
   'transformer-01': { icon: '🤖', theme: 'city' },
   'cosmic-defender': { icon: '🌠', theme: 'space', interactive: true, game: true },
   'space-escape-f': { icon: '🚀', theme: 'space', interactive: true },
@@ -40,6 +39,8 @@ const cards = stories.map(story => {
 });
 
 cards.unshift('<li><a class="card city" href="./truck/index.html"><span class="art" aria-hidden="true">🛻</span><span class="card-title">Монстр-трак: велика пригода</span><span class="launch">▶ Грати</span></a></li>');
+
+cards.unshift('<li><a class="card" href="./cartoon-cat/index.html"><span class="art" aria-hidden="true">🐈‍⬛</span><span class="card-title">Втеча від Картун Кета</span><span class="launch">▶ Грати</span></a></li>');
 
 const films = stories.map(story => ({
   id: story.id,
@@ -83,3 +84,7 @@ for (const file of ['192.png', '512.png', 'manifest.webmanifest']) {
   fs.writeFileSync(path.join(truck, file), content);
 }
 fs.writeFileSync(path.join(truck, 'sw.js'), read('site/truck/sw.js').replace('BUILD_ID', hash.digest('hex')));
+
+require('node:child_process').execFileSync(process.execPath, [
+  path.join(root, 'site/cartoon-cat-escape/build.mjs'), path.join(output, 'cartoon-cat')
+]);

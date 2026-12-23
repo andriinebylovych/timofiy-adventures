@@ -1,0 +1,68 @@
+{
+  "start": {
+    "text": "Тримай газ! Тікаємо!",
+    "speaker": "passenger-1",
+    "duration": 2.18,
+    "source": "Original synthetic Ukrainian speech"
+  },
+  "bridge": {
+    "text": "Оце хрусь!",
+    "speaker": "hero",
+    "duration": 1.056,
+    "source": "assets/audio/truck/hero_crush.mp3"
+  },
+  "bridge-clear": {
+    "text": "Летимо!",
+    "speaker": "hero",
+    "duration": 0.864,
+    "source": "assets/audio/truck/hero_jump_b.mp3"
+  },
+  "tunnel": {
+    "text": "У тунель! Фари ввімкнено!",
+    "speaker": "passenger-1",
+    "duration": 2.42,
+    "source": "Original synthetic Ukrainian speech"
+  },
+  "tunnel-clear": {
+    "text": "Проскочили!",
+    "speaker": "passenger-1",
+    "duration": 1.58,
+    "source": "Original synthetic Ukrainian speech"
+  },
+  "stumble": {
+    "text": "Оце хрусь!",
+    "speaker": "hero",
+    "duration": 1.056,
+    "source": "assets/audio/truck/hero_crush.mp3"
+  },
+  "big-jump": {
+    "text": "Юху! Летимо!",
+    "speaker": "passenger-1",
+    "duration": 1.82,
+    "source": "Original synthetic Ukrainian speech"
+  },
+  "escape": {
+    "text": "Ми втекли! Дай п’ять!",
+    "speaker": "passenger-1",
+    "duration": 2.32,
+    "source": "Original synthetic Ukrainian speech"
+  },
+  "warning": {
+    "text": "Натисни на газ — і рушаймо!",
+    "speaker": "hero",
+    "duration": 2.448,
+    "source": "assets/audio/truck/hero_gas.mp3"
+  },
+  "catch": {
+    "text": "Поні, нас піймали.",
+    "speaker": "passenger-1",
+    "duration": 3.0,
+    "source": "Original synthetic Ukrainian speech"
+  },
+  "star": {
+    "text": "Зірочка наша!",
+    "speaker": "hero",
+    "duration": 1.368,
+    "source": "assets/audio/truck/hero_star.mp3"
+  }
+}

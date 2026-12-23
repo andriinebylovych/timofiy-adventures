@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102434">
+<meta name="description" content="Тримай газ, швидко розганяй машину й тікай від Картун Кета. Маленька пригода для Тимофія.">
+<title>Втеча від Картун Кета</title>
+<link rel="stylesheet" href="./style.css?v=8">
+</head>
+<body>
+<main id="game">
+ <canvas id="scene" tabindex="0" aria-label="Машина з трьома пасажирами тікає від кота. Тримай кнопку Газ, машину або пробіл, щоб швидко відірватися від кота."></canvas>
+ <header class="top">
+  <div class="brand"><span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 13 5 5l9 5h4l9-5-2 8c3 12-21 12-18 0Z"/><path d="M11 16h1m8 0h1m-9 5q4 3 8 0"/></svg></span><div><small>МАЛЕНЬКА ВЕЛИКА ВТЕЧА</small><strong>КАРТУН КЕТ</strong></div></div>
+  <nav class="tools" aria-label="Керування грою">
+   <button class="icon" id="soundButton" aria-label="Вимкнути звук" title="Звук"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m11 5-6 4H2v6h3l6 4V5Z"/><path id="soundWave" d="M16 8q5 4 0 8m3-11q8 7 0 14"/></svg></button>
+   <button class="icon" id="fullscreenButton" aria-label="На весь екран" title="На весь екран"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button>
+   <button class="icon" id="pauseButton" aria-label="Пауза" title="Пауза" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg></button>
+  </nav>
+ </header>
+ <div class="hud">
+  <div class="route"><div class="route-label"><strong id="routeName">Лісова дорога</strong><span id="remaining">Відрив: 85 м</span></div><div class="track" role="progressbar" aria-label="Прогрес дороги" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progress"></div></div><div class="star-row" id="starRow" aria-label="Зібрано 0 з 6 зірок"><span id="starIcons" aria-hidden="true"><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i></span><strong id="starCount" aria-hidden="true">0/6</strong></div></div>
+  <div class="gap" id="gapBadge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12c-4-5-7 1-3 3m7-8c-1-7-6-5-4 1m8-1c1-7 6-5 4 1m-2 4c4-5 7 1 3 3M7 19c0-7 10-7 10 0 0 4-4 1-5 1s-5 3-5-1Z"/></svg><span id="gapText">Кіт далеко</span></div>
+ </div>
+ <div id="toast" role="status" aria-live="polite"></div>
+ <div id="speech" hidden aria-live="polite"><span>ПАСАЖИРИ</span><strong id="speechText"></strong></div>
+ <div class="bottom" id="controls">
+  <div class="hint"><strong id="hintTitle">Тримай газ — і тікай!</strong><span id="hintText">Затисни газ, машину або пробіл</span></div>
+  <div class="actions"><div class="speed"><strong id="speed">0</strong>КМ/ГОД</div><button id="gas" disabled aria-label="Газ. Тримай, щоб продовжувати розгін"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="10" y="3" width="14" height="25" rx="4" transform="rotate(12 17 16)"/><path d="m15 9 5 1m-6 5 5 1m-6 5 5 1M9 28h15"/></svg><span class="gas-copy" aria-hidden="true">ГАЗ<small id="chargeLabel">Розгін 0%</small></span><span class="pedal-meter" aria-hidden="true"><i id="chargeFill"></i></span></button></div>
+ </div>
+ <section id="modal" aria-label="Меню гри">
+  <div class="sheet" id="sheet">
+   <img class="mascot" id="mascot" src="./assets/cartoon-cat.svg" alt="" width="132" height="88">
+   <span class="eyebrow" id="eyebrow">Пригода для Тимофія</span>
+   <h1 id="modalTitle">Тисни на газ.<br><em>Тікай від кота!</em></h1>
+   <p id="modalText">Міст, тунель і кумедна погоня!<br>Тримай газ і залиш кота позаду.</p>
+   <div class="difficulty" id="difficulty" aria-label="Складність"><button id="easyMode" aria-pressed="true">Легко</button><button id="braveMode" aria-pressed="false">Сміливіше</button></div>
+   <button class="main-button" id="startButton">Поїхали!</button>
+   <button class="secondary" id="menuButton" hidden>На початок</button>
+   <div class="subtle" id="subtle">Довше тримаєш газ — швидше їдеш.<br>Збери шість зірочок!<span class="keyboard-hint"><br>На комп’ютері — пробіл.</span></div>
+   <a class="offline" id="offlineLink" href="./offline.html?v=8" download="Cartoon_Cat_Escape.html">Зберегти для дороги з голосом</a>
+  </div>
+ </section>
+</main>
+<script type="module" src="./game.js?v=8"></script>
+</body>
+</html>
