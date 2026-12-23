@@ -7,6 +7,6 @@
     "validate": "node tools/validate.js",
     "export": "node tools/export.js",
     "build:pages": "node tools/build-pages.js",
-    "test": "node --test tests site/cartoon-cat-escape/tests"
+    "test": "node --test tests/*.test.js site/cartoon-cat-escape/tests/*.test.js"
   }
 }
