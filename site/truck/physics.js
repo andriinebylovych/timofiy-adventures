@@ -63,13 +63,14 @@ function drive(s,k,event){
   if(k.left)s.v=approach(s.v,s.reverse>.35?-95:0,dt*680)
   else if(!gas)s.v=approach(s.v,0,dt*(s.ground?245:65))
   else {
-    const cap=mud?210:topSpeed
+    const cap=mud?210:towingHay(s)?420:topSpeed
     const thrust=s.v<165?290:22+85*(1-s.v/topSpeed)
     const grade=s.ground?Math.sin(s.angle):0
     const acceleration=s.v>cap?330:Math.max(12,thrust-90*grade)
     s.v=approach(s.v,cap,dt*acceleration)
   }
-  const dx=(s.v-(on?0:speed))*dt
+  const belt=onFactoryBelt(s,x)&&gas?75:0
+  const dx=(s.v+belt-(on?0:speed))*dt
   s.x=clamp(x+dx,s.pack?s.flag:checkpoints(s.n)[0],s.limit??ends[s.n])
   if(carrier && on!==(s.x>=9400 && s.x<18000)) s.v=clamp(s.v+(on?speed:-speed),-160,topSpeed)
   s.roll+=(s.x-x+(on?0:speed*dt))/37
@@ -84,7 +85,7 @@ function drive(s,k,event){
     return
   }
   if(!s.ground){
-    s.vy-=880*dt
+    s.vy-=moonGravity(s)*dt
     s.y+=s.vy*dt
     if(s.y<=h && s.vy<=0 && h>-100){
       if(s.vy< -155){s.squish=17;event('land')}

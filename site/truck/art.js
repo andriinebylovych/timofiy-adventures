@@ -282,7 +282,7 @@ function draw(t){
     sky(w,h*.85,s.cam+s.scroll,n)
   }else sky(w,h,riding?s.cam+s.scroll:t*32,n)
   if(!riding){
-    if(mode==='map'||mode==='friends')return
+    if(['map','friends','expeditions'].includes(mode))return
     box(0,h*.72,w,h,0,'#438e70');box(0,h*.72,w,25,0,'#aedd53')
     const bounce=mode==='win'||mode==='garage'&&data.spring
     const demo=bounce?Math.abs(Math.sin(t*4))*Math.min(40,h*.07):0

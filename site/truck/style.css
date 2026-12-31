@@ -78,3 +78,22 @@ body[data-screen="map"] #caption{top:auto;bottom:4vh}
  [data-screen=friends] h2{font-size:5vw;margin-left:16vw}
  [data-screen=map] .grid button{height:24vh}
 }
+
+/* New adventures are separated from the existing eight-card album. */
+.map-actions{gap:1.5vw}
+.map-actions button{font-size:clamp(13px,3.2vh,23px)}
+.expedition-album{grid-template-columns:repeat(3,1fr);width:min(88vw,960px);gap:2vh 2vw}
+.expedition-album button{height:31vh;font-size:min(4vh,2.3vw)}
+.expedition-album b{font-size:min(10vh,7vw)}
+#mission-tip{position:absolute;top:10vh;left:50%;transform:translateX(-50%);max-width:68%;width:max-content;
+  color:#16395a;background:#fff8dc;border:2px solid #16395a;border-radius:13px;padding:.6vh 1.5vw;
+  font-size:clamp(12px,2.8vh,20px);text-align:center;pointer-events:none;box-shadow:0 3px #16395a}
+@media(max-aspect-ratio:6/5){
+  [data-screen=expeditions] h2{font-size:5vw;margin:5vh 0 0 12vw}
+  .expedition-album{grid-template-columns:1fr 1fr;width:91vw;gap:1.5vh 3vw}
+  .expedition-album button{height:20vh;font-size:min(4.1vw,2.8vh)}
+  .expedition-album b{font-size:7vh}
+  .map-actions{flex-direction:column;gap:1.5vh}
+  .map-actions button{min-width:66vw;font-size:4vw}
+  #mission-tip{top:7vh;font-size:3.4vw;max-width:85%}
+}

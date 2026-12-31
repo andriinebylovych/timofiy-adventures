@@ -60,7 +60,7 @@ function ability(){
   else if(action()==='🪝')mission('hook')
   else if(action()==='🔧'){if(!s.repair)s.repair=1.8}
   else if(s.ground&&!s.cool&&!s.repair){
-    s.ground=false;s.vy=data.spring?515:414;s.cool=jumpDelay()
+    s.ground=false;s.vy=s.pack?.key==='moon'?(data.spring?385:325):data.spring?515:414;s.cool=jumpDelay()
     effect('jump')
   }
 }

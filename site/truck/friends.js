@@ -115,12 +115,18 @@ for(const e of episodes){
     e.key==='train'&&Math.abs(x-18550)<1100||e.key==='dinosaur'&&x>45500&&x<48300))
 }
 const packById=id=>episodes.find(e=>e.id===id)
-const unlocked=e=>data.completed>=3&&(e.n===7||data.badges.includes(episodes[e.n-8].id))
+function unlocked(e){
+  if(e.series==='expedition'){
+    const i=expeditions.indexOf(e)
+    return i===0||data.badges.includes(expeditions[i-1].id)
+  }
+  return data.completed>=3&&(e.n===7||data.badges.includes(episodes[e.n-8].id))
+}
 const goalId=(e,i)=>e.id+':'+i
 function readPack(a){
   const badges=Array.isArray(a.badges)?a.badges:[]
   a.badges=episodes.filter(e=>badges.includes(e.id)).map(e=>e.id)
-  if(a.badges.length)a.completed=Math.max(3,a.completed)
+  if(a.badges.some(id=>friendsEpisodes.some(e=>e.id===id)))a.completed=Math.max(3,a.completed)
   const t=a.trip
   if(!t?.id)return
   const e=packById(t.id)
@@ -188,6 +194,14 @@ function markPoint(){
   if(p.key==='valve')say('hero_splash')
   effect(p.icon?'horn':'flag')
   setActor()
+  if(s.pack.series==='expedition'){
+    if(p.key==='launch'){s.handover=2;s.launchAt=s.time}
+    if(['bridge1','bridge2','gate','red','blue','yellow','sort','charge1','charge2','power','water','unload','hitchhay'].includes(p.key)){
+      effect(p.key==='water'?'water':p.key.startsWith('bridge')?'bridge':'flag')
+      s.handover=Math.max(s.handover,.55)
+    }
+    s.armed=null
+  }
   packSave()
   if(!nextPoint()){
     s.ending=2.3;s.v=0
@@ -261,6 +275,7 @@ function packTerrain(state,x){
     if(x>47750&&x<48200&&!done.has('ramp'))return -350
   }
   if(e.key==='carwash'&&done.has('valve')&&!done.has('drain'))h+=42+42*Math.cos(x/170)
+  if(e.series==='expedition')h=expeditionHeight(state,x,h)
   for(const lip of ramps[e.n])if(Math.abs(x-lip)<260)h+=profile([[-260,0],[-20,76],[0,76],[190,0]],x-lip)
   return h
 }
@@ -285,8 +300,9 @@ function packStep(k){
   drive(s,s.handover>0?{}:k,impact)
   if(s.x<old-100){say('hero_retry');return}
   const x=s.x
+  if(e.series==='expedition')expeditionStep(old)
   if(s.ground&&ramps[e.n].some(lip=>old<lip&&x>=lip)){
-    s.ground=false;s.vy=350;effect('jump');if(!s.events.has('firstJump'))cue('hero_jump_a')
+    s.ground=false;s.vy=e.key==='moon'?310:350;effect('jump');if(!s.events.has('firstJump'))cue('hero_jump_a')
   }
   if(e.key==='balloons'&&[9830,31930].some(pos=>old<pos&&x>=pos)&&s.ground){
     s.ground=false;s.vy=x>30000?470:330;effect('jump')

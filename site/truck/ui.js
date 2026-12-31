@@ -22,27 +22,28 @@ function show(next){
       const pictures=tracks.slice(first,first+3).map(t=>t[1]).join(' ')
       const award=data.completed>=first+2?' 🏅':''
       return btn('track'+first,'<span>'+pictures+'</span>'+title+'<strong>'+(locked?'🔒':groupStars(first)+award)+'</strong>','',locked)
-    }).join('')+'</div>'+btn('friends','🚕 Пригоди друзів','primary')
+    }).join('')+'</div><div class="row map-actions">'+btn('friends','🚕 Пригоди друзів')+btn('expeditions','🧭 Нові експедиції','primary')+'</div>'
   }
-  if(mode==='friends'){
-    html=btn('map','‹ Карта','back')+'<h2>Пригоди друзів</h2><div class="album">'+episodes.map(e=>{
+  if(mode==='friends'||mode==='expeditions'){
+    const isNew=mode==='expeditions'
+    html=btn('map','‹ Карта','back')+'<h2>'+(isNew?'Нові експедиції':'Пригоди друзів')+'</h2><div class="album'+(isNew?' expedition-album':'')+'">'+(isNew?expeditions:friendsEpisodes).map(e=>{
       const locked=!unlocked(e),won=data.badges.includes(e.id)
       return btn('track'+e.n,'<b>'+e.picture+'</b>'+e.title+'<strong>'+(locked?'🔒':stars(e.n)+(won?' '+e.badge:''))+'</strong>',won?'earned':'',locked)
-    }).join('')+'</div>'+(data.completed<3?'<div class="hint">Спершу поверни колесо другові 🛞</div>':'')
+    }).join('')+'</div>'+(mode==='friends'&&data.completed<3?'<div class="hint">Спершу поверни колесо другові 🛞</div>':'')
   }
   if(mode==='garage'){
     html=back()+'<div class="top stack"><h2>Мій гараж</h2><div class="row">'+colors.map((color,i)=>'<button aria-label="Колір '+(i+1)+'" class="swatch '+(data.color===i?'chosen':'')+'" data-id="color'+i+'" style="background:'+color+'"></button>').join('')+'</div></div>'+
     '<div class="bottom row">'+btn('normal','🛞 Великі',data.spring?'':'chosen')+btn('spring',data.completed<2?'🔒 Після звалища':'⬆ Пружини',data.spring?'chosen':'',data.completed<2)+btn('map','▶ Грати','primary')+'</div>'
   }
   if(mode==='settings')html=back()+'<div class="panel">Налаштування'+sound()+btn('reset','Скинути прогрес')+'</div>'
-  if(mode==='pause')html='<div class="panel">Пауза'+btn('ride','▶ Продовжити','primary')+btn('return','🚩 Повернути на дорогу')+'<div class="row">'+btn(s.pack?'friends':'map','🗺 Карта')+sound()+'</div></div>'
-  if(mode==='win'){
+  if(mode==='pause')html='<div class="panel">Пауза'+btn('ride','▶ Продовжити','primary')+btn('return','🚩 Повернути на дорогу')+'<div class="row">'+btn(s.pack?expeditionMenu(s.pack):'map','🗺 Карта')+sound()+'</div></div>'
+  if(mode==='win'&&!s.pack){
     const n=s.n
     html='<div class="top"><h2>🏅 '+tracks[n][2]+' '+groupStars(n)+'</h2><h2>'+(n===6?'Базові траси пройдено!':'Поїхали далі!')+'</h2></div><div class="bottom row">'+btn('garage','🛠 Гараж')+btn('track'+firstStage(n),'↻ Ще раз')+btn(n<6?'track'+(n+1):'map',n<6?'Далі ▶ '+tracks[n+1][1]:'🗺 Карта','primary')+'</div>'
   }
   if(mode==='win'&&s.pack){
-    const e=s.pack, next=episodes[e.n-6]
-    html='<div class="top"><h2>'+e.badge+' '+e.award+'</h2><h2>'+stars(e.n)+'</h2></div><div class="bottom row">'+btn('friends','🏅 Альбом')+btn('track'+e.n,'↻ Ще раз')+(next?btn('track'+next.n,'Далі '+next.picture,'primary'):'')+'</div>'
+    const e=s.pack, series=e.series==='expedition'?expeditions:friendsEpisodes, next=series[series.indexOf(e)+1]
+    html='<div class="top"><h2>'+e.badge+' '+e.award+'</h2><h2>'+stars(e.n)+'</h2></div><div class="bottom row">'+btn(expeditionMenu(e),'🏅 Альбом')+btn('track'+e.n,'↻ Ще раз')+(next?btn('track'+next.n,'Далі '+next.picture,'primary'):'')+'</div>'
   }
   main.innerHTML=html
 }
@@ -51,7 +52,11 @@ main.onclick=e=>{
   if(!id)return
   unlock()
   if(id==='map'&&mode==='home'){show('map');say('hero_hello');return}
-  if(id.startsWith('track'))return start(Number(id.slice(5)))
+  if(id.startsWith('track')){
+    const n=Number(id.slice(5)), e=episodes[n-7]
+    if(e&&!unlocked(e)&&!data.preview)return
+    return start(n)
+  }
   if(id==='resume')return start(data.trip.n,data.trip)
   if(id==='return'){if(s.pack)return start(s.n,data.trip);restore(s);return show('ride')}
   if(id==='offline')return pending?applyUpdate():prepare()
@@ -87,7 +92,10 @@ function updateHUD(){
   $('[data-drive=right]').classList.toggle('pulse',s.n===1&&s.x<450)
   $('[data-drive=left]').classList.toggle('pulse',s.n===1&&s.x>900&&s.x<1550)
   const point=s.pack&&nextPoint()
-  const text=s.pack?(crane?'🏗️':s.actor==='friend'?'🚕':'🛻')+' '+(point?.icon||s.pack.picture)+' <progress max="100" value="'+Math.floor(100*s.x/ends[s.n])+'"></progress> '+stars(s.n):(1+(s.n-1)%3)+'/3 '+tracks[s.n][2]+(s.mission==='done'?'✓':'')+' <progress max="100" value="'+progress(s.n,s.x)+'"></progress> '+stars(s.n)
+  const tip=$('#mission-tip')
+  tip.hidden=s.pack?.series!=='expedition'
+  if(!tip.hidden)tip.textContent=point?.tip||'🎉 Чудово! Місію виконано!'
+  const text=s.pack?(crane?'🏗️':s.actor==='friend'?'🚕':'🛻')+' '+(point?.icon||s.pack.picture)+' <progress max="100" value="'+(point?Math.floor(100*s.x/ends[s.n]):100)+'"></progress> '+stars(s.n):(1+(s.n-1)%3)+'/3 '+tracks[s.n][2]+(s.mission==='done'?'✓':'')+' <progress max="100" value="'+progress(s.n,s.x)+'"></progress> '+stars(s.n)
   if(hud.dataset.value!==text){hud.innerHTML=text;hud.dataset.value=text}
 }
 function frame(now){

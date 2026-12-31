@@ -10,6 +10,7 @@ function sign(x,icon,dy=170){
   dot(x,y,35,cream,4);label(icon,x,y,41,ink)
 }
 function journeyBackdrop(left,right,w,h){
+  if(s.pack.series==='expedition')expeditionBackdrop(left,right)
   if(s.pack.key==='snowball'){
     c.fillStyle='#c9eeff88';c.fillRect(left,-3000,right-left,6000)
     for(let i=0;i<55;i++)dot(left+i*29,-s.cy-600+(i*139+s.time*79)%750,2+i%5,'white')
@@ -102,6 +103,7 @@ function journeyWash(left,right){
 }
 function drawJourney(left,right){
   const e=s.pack,p=nextPoint()
+  if(e.series==='expedition')drawExpedition(left,right)
   if(e.key==='train')journeyTrain(left,right)
   if(e.key==='carwash')journeyWash(left,right)
   if(e.key==='crane')journeyCrane()
@@ -125,6 +127,12 @@ function drawJourney(left,right){
   if(!p)label('🎉',s.x+90,-s.y-175,72)
 }
 function drawPair(){
+  // The expedition hero tows its own cargo; don't overlap the old companion car.
+  if(s.pack.series==='expedition'){
+    const offsets=[-53,53].map(d=>s.ground?clamp(s.y-height(s,s.x+d)+d*Math.sin(s.angle),-19,19):0)
+    at(s.x,-s.y,1,()=>truck(colors[data.color],s.roll,s.soft,s.squish,false,s.angle,offsets,false,true))
+    return
+  }
   const key=s.pack.key,x=s.x
   const small=s.actor==='friend'
   const buddy=small?x:key==='carwash'&&has('plate')?49000:
