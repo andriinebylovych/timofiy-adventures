@@ -64,7 +64,8 @@ test('picking up a bomb clears drones and projectiles and drops the usual reward
   assert.equal(partner.hp,5);
   assert.ok(game.state.drops.some(drop => drop.kind === 'gem'));
   assert.ok(game.state.drops.some(drop => drop.kind === 'heart'));
-  until(game,() => game.state.energy > 0,10);
+  const gem = game.state.drops.find(drop => drop.kind === 'gem');
+  until(game,() => game.state.energy > 0,10,() => [gem]);
   assert.ok(game.state.score >= 100);
 });
 
@@ -488,3 +489,13 @@ test('excess legacy charges are converted once using the normal support rule', (
   reopened.step(dt);
   assert.equal(reopened.state.score,500);
 });
+
+test('uncollected bonuses fall straight past pilots even after four seconds',()=>{
+  const game=battle(defaults()), pilot=game.state.players[0]
+  const drop={kind:'heart',age:4,x:pilot.x+110,y:pilot.y-20}
+  game.state.drops.push(drop)
+  const {x,y}=drop
+  game.step(dt)
+  assert.equal(drop.x,x)
+  assert.ok(drop.y>y)
+})

@@ -30,7 +30,7 @@ test('truck: carrier follows, jumps and recovers in deck coordinates',()=>run(`
   }
   assert.ok(airborne&&a.ground&&a.x>14900)
   a.flag=14800;a.y=-210;a.ground=false
-  drive(a,{},effect);assert.equal(a.x,14800);assert.equal(a.y,290);assert.ok(a.scroll>1900)
+  drive(a,{},effect);assert.equal(a.x,14800);assert.equal(a.y,290);assert.ok(a.scroll>1300)
 `))
 test('truck: all missions reachable with pedals and actions',()=>run(`
   function show(next){mode=next}
@@ -51,7 +51,7 @@ test('truck: braking beats gas, reverse waits, a rollover resets',()=>run(`
   for(let i=0;i<65;i++)drive(a,{right:true,left:true},effect)
   assert.equal(a.v,0)
   for(let i=0;i<80;i++)drive(a,{left:true},effect)
-  assert.ok(a.v<0)
+  assert.ok(a.v<=-300)
   a.angle=3
   for(let i=0;i<190;i++)drive(a,{},effect)
   assert.equal(a.flip,0);assert.ok(Math.abs(a.angle)<.3)
@@ -81,7 +81,7 @@ test('truck: first ride jumps immediately and chains three short stages',()=>run
     step()
     if(s.n===1&&ground&&!s.ground)jumps++
   }
-  assert.ok(jumps>=4);assert.equal(mode,'win');assert.equal(s.n,3)
+  assert.equal(jumps,0);assert.equal(mode,'win');assert.equal(s.n,3)
   assert.ok(data.spring);assert.equal(data.completed,3)
 `))
 test('truck: legacy saves keep stars and resume inside the shortened stage',()=>run(`
@@ -94,16 +94,16 @@ test('truck: holding gas keeps accelerating, taps add thrust and release slows',
   const a={n:5,flag:10100,scroll:0,roll:0}
   restore(a)
   const speed=[]
-  for(let second=0;second<7;second++){
+  for(let second=0;second<4;second++){
     for(let i=0;i<120;i++)drive(a,{right:true},effect)
     speed.push(a.v)
   }
   assert.ok(speed.every((v,i)=>!i||v>speed[i-1]))
-  assert.ok(speed[6]>speed[0]*2)
+  assert.ok(speed[3]>speed[0]*2)
   drive(a,{},effect)
-  assert.ok(a.v<speed[6])
+  assert.ok(a.v<speed[3])
   drive(a,{right:true},effect)
-  assert.ok(a.v>speed[6]+40)
+  assert.ok(a.v>speed[3]+40)
   for(let i=0;i<600;i++){
     drive(a,{right:i%45!==0},effect)
     assert.ok(a.v<=topSpeed)
@@ -117,11 +117,12 @@ test('truck: both routes, tower, voiced rescue and companion finish',()=>run(`
     start(1)
     let ticks=0
     while(mode==='ride'&&ticks++<16000){
+      if(s.n===1&&s.x>6790&&s.x<6820)ability()
       if(bridge&&action()==='🌉')ability()
       step()
     }
     assert.equal(mode,'win')
-    assert.ok(ticks/120>=80&&ticks/120<120,ticks/120)
+    assert.ok(ticks/120>=40&&ticks/120<80,ticks/120)
     for(const id of ['hero_crush','hero_jump_a','friend_call','hero_choice',
       bridge?'hero_bridge':'hero_splash','hero_wheel','friend_thanks','hero_finish']){
       assert.equal(heard.filter(key=>key===id).length,1,id)
@@ -173,3 +174,24 @@ test('truck: voice arbitration interrupts reactions and expires stale replies',a
     })()
   `,context)
 })
+
+test('truck: side impacts slow once, jumping onto boxes keeps momentum',()=>run(`
+  const a={n:1,flag:0,roll:0,time:1}
+  restore(a,290);a.v=600
+  crushObstacle(a,{x:290,type:'box'})
+  assert.equal(a.v,420)
+  crushObstacle(a,{x:359,type:'box'})
+  assert.equal(a.v,420)
+  restore(a,290);a.v=600;a.ground=false;a.vy=-250;a.y=height(a,290)+60
+  assert.ok(crushObstacle(a,{x:290,type:'box'}))
+  assert.equal(a.v,600)
+`))
+test('truck: upper decks catch a jump but allow driving underneath',()=>run(`
+  const a={n:1,flag:0,roll:0}
+  restore(a,1100);drive(a,{},effect);assert.equal(a.platform,null)
+  a.y=171;a.ground=false;a.vy=-240
+  drive(a,{},effect);assert.equal(a.y,170);assert.ok(a.ground)
+  a.v=800
+  for(let i=0;i<110;i++)drive(a,{right:true},effect)
+  assert.ok(a.x>1770&&!a.ground&&a.y<170)
+`))

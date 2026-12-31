@@ -1,6 +1,6 @@
 // Track coordinates follow the carrier during boarding. The road moves by -scroll.
 // v is relative to the deck on board, relative to the road elsewhere.
-const dt = 1/120, topSpeed=560
+const dt = 1/120, topSpeed=820, reverseSpeed=370
 const clamp = (x,a,b)=>Math.min(b,Math.max(a,x))
 const approach = (x,target,d)=>x+clamp(target-x,-d,d)
 const deck = [[9400,0],[9930,120],[13200,120],[14000,305],[14130,305],[14131,null],[14230,null],[14231,290],[17400,290],[18000,140]]
@@ -31,9 +31,10 @@ function restore(s,x=s.flag){
     s.front=x>=17300?1:0
   }
   Object.assign(s,{x,y:floorAt(s,x),v:0,vy:0,angle:0,spin:0,ground:true,
-    squish:0,throttle:false,boostWait:0,reverse:0,flip:0,cam:x,cy:floorAt(s,x),stuck:0})
+    platform:null,impactWait:0,squish:0,throttle:false,boostWait:0,reverse:0,flip:0,cam:x,cy:floorAt(s,x),stuck:0})
 }
 function drive(s,k,event){
+  s.impactWait=Math.max(0,s.impactWait-dt)
   const carrier=s.n===5, x=s.x
   const on=carrier && x>=9400 && x<18000
   if(s.y< -180 || (on&&s.y< -10)){restore(s);return}
@@ -60,11 +61,11 @@ function drive(s,k,event){
     s.boostWait=.42
   }
   s.throttle=gas
-  if(k.left)s.v=approach(s.v,s.reverse>.35?-95:0,dt*680)
+  if(k.left)s.v=approach(s.v,s.reverse>.35?-reverseSpeed:0,dt*980)
   else if(!gas)s.v=approach(s.v,0,dt*(s.ground?245:65))
   else {
     const cap=mud?210:towingHay(s)?420:topSpeed
-    const thrust=s.v<165?290:22+85*(1-s.v/topSpeed)
+    const thrust=s.v<165?360:85+220*(1-s.v/topSpeed)
     const grade=s.ground?Math.sin(s.angle):0
     const acceleration=s.v>cap?330:Math.max(12,thrust-90*grade)
     s.v=approach(s.v,cap,dt*acceleration)
@@ -72,14 +73,24 @@ function drive(s,k,event){
   const belt=onFactoryBelt(s,x)&&gas?75:0
   const dx=(s.v+belt-(on?0:speed))*dt
   s.x=clamp(x+dx,s.pack?s.flag:checkpoints(s.n)[0],s.limit??ends[s.n])
-  if(carrier && on!==(s.x>=9400 && s.x<18000)) s.v=clamp(s.v+(on?speed:-speed),-160,topSpeed)
+  if(carrier && on!==(s.x>=9400 && s.x<18000)) s.v=clamp(s.v+(on?speed:-speed),-reverseSpeed,topSpeed)
   s.roll+=(s.x-x+(on?0:speed*dt))/37
   if(s.x===s.limit && s.limit<ends[s.n] && s.v>0 && (!s.pack||nextPoint()?.icon))s.v=0
-  const h=floorAt(s,s.x), slope=Math.atan2(height(s,s.x+53)-height(s,s.x-53),106)
+  let h=floorAt(s,s.x), slope=Math.atan2(height(s,s.x+53)-height(s,s.x-53),106)
   if(carrier && x<14072 && s.x>=14072 && s.ground){
     s.v=Math.max(210,s.v); s.vy=330; s.ground=false
   }
-  if(s.ground && s.y-h>4) s.ground=false
+  // One-way decks support descending wheels only; the road below stays intact.
+  const deckHere=skyRoads(s).find(([a,b])=>s.x>=a&&s.x<=b)
+  if(s.platform && s.platform!==deckHere){
+    s.ground=false;s.vy=0
+  }
+  s.platform=null
+  if(deckHere && s.y>=deckHere[2] && s.vy<=0 && s.y+s.vy*dt-moonGravity(s)*dt*dt<=deckHere[2]){
+    s.platform=deckHere
+    h=deckHere[2];slope=0
+  }
+  if(s.ground && h< -100)s.ground=false
   if(on && s.x>14130 && s.x<14231 && s.y<245){
     restore(s)
     return
@@ -93,7 +104,7 @@ function drive(s,k,event){
     }
   }
   if(s.ground){
-    s.vy=clamp((h-s.y)/dt,-180,230)
+    s.vy=0
     s.y=h
   }
   s.squish=approach(s.squish,0,(s.soft?47:65)*dt)
@@ -105,4 +116,17 @@ function drive(s,k,event){
   s.cy+=(Math.max(-70,s.y)-s.cy)*dt*4
   s.stuck=k.right&&!k.left&&s.x===x&&x< (s.limit??ends[s.n])-1?s.stuck+dt:0
   if(s.stuck>3)restore(s)
+}
+
+// A row of crates counts as a single impact. Crushing from above costs no speed.
+function crushObstacle(s,o){
+  if(o.hit||Math.abs(s.x-o.x)>=93)return false
+  const clearance=s.y-height(s,o.x)
+  if(clearance>=(o.type==='tower'?195:96))return false
+  if(o.type!=='foam'&&!s.impactWait&&(s.ground||s.vy>0&&clearance<35)){
+    s.v*=o.type==='tower' ? .57 : o.type==='tire' ? .82 : .70
+    s.impactWait=.48
+  }
+  o.hit=s.time;s.squish=10
+  return true
 }

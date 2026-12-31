@@ -307,6 +307,13 @@ function draw(t){
     box(p,-height(s,p)-150,7,150,3,ink)
     path([[p,-height(s,p)-150],[p+65,-height(s,p)-125],[p,-height(s,p)-99]],p<=s.flag?'#49eb81':'#ff6453',3)
   }
+  for(const [a,b,h] of skyRoads(s)){
+    if(b<left||a>right)continue
+    box(a,-h,b-a,22,10,'#175989',4)
+    box(a,-h,b-a,8,4,'#65f6ed')
+    for(let x=a+28;x<b-12;x+=54)label('❯',x,-h+18,16,'#ffdc55')
+    label('⬆',a-140,-height(s,a-140)-95,42,'#ffdc55')
+  }
   for(const o of s.objects)if(o.x>left&&o.x<right)object(o)
   tracks[n][5].forEach((p,i)=>{
     if(p<left||p>right||data.stars.includes(n+':'+i))return
@@ -324,9 +331,9 @@ function draw(t){
   else if(!s.pack){
   box(finish-100,-200,260,210,15,'#f66944',6);box(finish-72,-150,205,150,8,ink);label('🏁',finish+30,-208,80)
   }
-  const offsets=[-53,53].map(d=>s.ground?clamp(s.y-height(s,s.x+d)+d*Math.sin(s.angle),-19,19):0)
+  const offsets=[-53,53].map(d=>s.ground&&!s.platform?clamp(s.y-height(s,s.x+d)+d*Math.sin(s.angle),-19,19):0)
   c.fillStyle='#16395a40';c.beginPath()
-  c.ellipse(s.x,-floorAt(s,s.x)+3,88,8,-s.angle,0,Math.PI*2);c.fill()
+  c.ellipse(s.x,-(s.platform?.[2]??floorAt(s,s.x))+3,88,8,-s.angle,0,Math.PI*2);c.fill()
   for(const [stamp,color] of [[s.splash,'#52cfff'],[s.land,'#ffe4a2'],[s.bonus,'#ffce24']]){
     const age=s.time-stamp
     if(!(age>=0&&age<.64))continue

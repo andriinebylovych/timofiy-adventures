@@ -19,7 +19,7 @@ function start(n,trip,chain=false){
   }else show('ride')
   if(n===3&&s.soft&&s.mission==='start'){
     cue('hero_springs')
-    s.ground=false;s.vy=325;effect('jump')
+
   }
   if(n===4&&s.mission==='start'&&s.x>=17200)cue('friend_mud')
   if(n===5&&s.x<9400)cue('carrier_hello')
@@ -52,7 +52,7 @@ function action(){
   if(s.n===6&&s.mission!=='done'&&s.x>5360)return '🔧'
   return data.spring?'⏫':'⬆'
 }
-const jumpDelay=()=>data.spring?1.05:1.3
+const jumpDelay=()=>data.spring ? .42 : .5
 function ability(){
   if(mode!=='ride'||s.flip)return
   if(s.pack&&usePackAction())return
@@ -60,7 +60,7 @@ function ability(){
   else if(action()==='🪝')mission('hook')
   else if(action()==='🔧'){if(!s.repair)s.repair=1.8}
   else if(s.ground&&!s.cool&&!s.repair){
-    s.ground=false;s.vy=s.pack?.key==='moon'?(data.spring?385:325):data.spring?515:414;s.cool=jumpDelay()
+    s.platform=null;s.ground=false;s.vy=s.pack?.key==='moon'?(data.spring?385:325):data.spring?675:590;s.cool=jumpDelay()
     effect('jump')
   }
 }
@@ -76,9 +76,6 @@ function step(){
   if(s.x<old-100)cue('hero_retry')
   const x=s.x
   s.farthest=Math.max(s.farthest,x)
-  if(s.ground && s.v>130 && ramps[n].some(lip=>old<lip&&x>=lip)){
-    s.ground=false;s.vy=n===1&&x<7000&&x>6900?475:347;effect('jump')
-  }
   for(const flag of checkpoints(n))if(x>=flag&&flag>s.flag){s.flag=flag;checkpoint();effect('flag')}
   tracks[n][5].forEach((p,i)=>{
     const id=n+':'+i
@@ -87,8 +84,8 @@ function step(){
       if(n===3&&i===1){s.bonus=s.time;say('hero_star')}
     }
   })
-  for(const o of s.objects)if(!o.hit&&Math.abs(x-o.x)<93&&s.y<height(s,o.x)+(o.type==='tower'?198:96)){
-    o.hit=s.time;effect('crush');s.squish=10
+  for(const o of s.objects)if(crushObstacle(s,o)){
+    effect('crush')
     if(o.type==='tower'){s.cheer=s.time;s.events.add('tower');cue('hero_crush')}
   }
   encounters(old)

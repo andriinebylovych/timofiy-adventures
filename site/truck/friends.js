@@ -109,7 +109,7 @@ episode('star','Нічна доставка зірочки','🌠','✨','Дру
     ['sky',53400,'⭐','Поверни зірочку']
   ])
 
-// Keep automatic jumps away from deck seams, controls and the crane yard.
+// Keep ramps away from deck seams, controls and the crane yard.
 for(const e of episodes){
   ramps[e.n]=ramps[e.n].filter(x=>!(e.key==='crane'&&x>37600&&x<45300||
     e.key==='train'&&Math.abs(x-18550)<1100||e.key==='dinosaur'&&x>45500&&x<48300))
@@ -301,9 +301,6 @@ function packStep(k){
   if(s.x<old-100){say('hero_retry');return}
   const x=s.x
   if(e.series==='expedition')expeditionStep(old)
-  if(s.ground&&ramps[e.n].some(lip=>old<lip&&x>=lip)){
-    s.ground=false;s.vy=e.key==='moon'?310:350;effect('jump');if(!s.events.has('firstJump'))cue('hero_jump_a')
-  }
   if(e.key==='balloons'&&[9830,31930].some(pos=>old<pos&&x>=pos)&&s.ground){
     s.ground=false;s.vy=x>30000?470:330;effect('jump')
   }
@@ -311,8 +308,8 @@ function packStep(k){
     s.v=Math.max(s.v,260);s.ground=false;s.vy=355
   }
   for(const flag of checkpoints(s.n))if(x>=flag&&flag>s.flag&&flag<p.x){s.flag=flag;packSave()}
-  for(const o of s.objects)if(!o.hit&&Math.abs(x-o.x)<95&&s.y<height(s,o.x)+(o.type==='tower'?190:92)){
-    o.hit=s.time;s.squish=11;s.cheer=s.time
+  for(const o of s.objects)if(crushObstacle(s,o)){
+    s.cheer=s.time
     effect(o.type==='foam'?'water':'crush')
   }
   e.goals.forEach(([g,icon],i)=>{

@@ -179,7 +179,7 @@
       const slot = stage === 0 && enemy.wave < 3 ? 0 : enemy.slot;
       const id = enemy.wave+'-'+slot+'-gem';
       if (!claimed.has(id) && !state.drops.some(drop => drop.id === id)) {
-        state.drops.push({ id, x:enemy.x, y, age:0, target:carrier, kind:'gem' });
+        state.drops.push({ id, x:enemy.x, y, age:0, kind:'gem' });
       }
       const firstKill = !rewardedWaves.has(enemy.wave);
       rewardedWaves.add(enemy.wave);
@@ -188,7 +188,7 @@
       const kind = firstKill ? waveBonus :
         (enemy.slot+enemy.wave)%2 === 0 ? extras[(enemy.slot+enemy.wave+stage)%extras.length] : null;
       if (kind && state.drops.length < 80) {
-        state.drops.push({ x:enemy.x+44, y, age:0, target:carrier, kind });
+        state.drops.push({ x:enemy.x+44, y, age:0, kind });
       }
     }
 
@@ -513,7 +513,7 @@
       const count = Math.ceil(portal.kills/5);
       for (let i = 0; i < count; i++) reward({kind:'gem',id:'portal',x:carrier.x,y:carrier.y},carrier);
       if (portal.kills >= 12) {
-        state.drops.push({kind:'turbo',target:carrier,x:portal.x,y:portal.y,age:0});
+        state.drops.push({kind:'turbo',x:portal.x,y:portal.y,age:0});
       }
       announce('✦ Портал закрито!  '+portal.kills+'/'+(portalSpec.packs*portalSpec.packSize),2.5);
       emit('energy');
@@ -684,7 +684,7 @@
       if (stage >= 1 && state.time >= 8 && (state.giantAt === null || state.activeTime-state.giantAt >= giant.repeat)) {
         state.giantAt = state.activeTime;
         const target = players.find(player => player.hp);
-        state.drops.push({ x:target.x,y:180,age:0,target,kind:'giant' });
+        state.drops.push({ x:target.x,y:180,age:0,kind:'giant' });
         announce('✦ Золотий кристал!');
       }
       const wasWaiting = state.laserDelay > 0;
@@ -827,18 +827,7 @@
       }
       for (const drop of state.drops.slice()) {
         drop.age += dt;
-        const target = drop.target.hp ? drop.target : players.find(player => player.hp);
-        if (!target) continue;
-        const dx = target.x-drop.x;
-        const dy = target.y-drop.y;
-        const distance = Math.hypot(dx,dy);
-        if (distance < 180 || drop.age >= 4) {
-          const ratio = Math.min(1,(drop.age >= 4 ? 360 : 265)*dt/Math.max(1,distance));
-          drop.x += dx*ratio;
-          drop.y += dy*ratio;
-        } else {
-          drop.y = Math.min(647,drop.y+91*dt);
-        }
+        drop.y += 91*dt;
         const collector = players.find(player => player.hp && close(player,drop,45));
         if (collector) {
           reward(drop,collector);
@@ -851,7 +840,7 @@
       state.shots = state.shots.filter(shot => (shot.life ?? 1) > 0 && shot.y > -20 && shot.x > -20 && shot.x < width+20);
       state.bullets = state.bullets.filter(shot => shot.y < 750 && shot.x > -30 && shot.x < width+30);
       state.enemies = state.enemies.filter(enemy => enemy.hp > 0 && enemy.y < 770);
-      state.drops = state.drops.filter(drop => drop.age < 18);
+      state.drops = state.drops.filter(drop => drop.age < 18 && drop.y < 770);
       state.sparks = state.sparks.filter(spark => spark.age < .26);
       if (state.autoLaser) fireLaser(undefined,true);
       if (state.boss?.hp <= 0 && state.status === 'fight') {

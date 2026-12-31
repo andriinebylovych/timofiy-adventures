@@ -20,6 +20,7 @@ test('expeditions: five new stable IDs and independent unlocks from a fresh prof
     assert.ok(unlocked(e))
     start(e.n)
     for(let i=0;i<18000&&mode==='ride';i++){
+      if(e.key==='moon'&&e.goals.some(([x])=>x-s.x>220&&x-s.x<245))ability()
       if(nextPoint()?.icon&&s.x>=nextPoint().x)ability()
       step()
     }
