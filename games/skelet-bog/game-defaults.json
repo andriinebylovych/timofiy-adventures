@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "note": "Suggested defaults for the future game; the animation laboratory is not a game simulation.",
+  "viewport": {"width": 1600, "height": 900, "maxDpr": 2},
+  "world": {"width": 6400, "groundY": 765, "cameraFollowFraction": 0.4},
+  "hero": {"speed": 220, "scale": 0.88, "jumpVelocity": -650, "gravity": 1700, "maxAssistHeight": 125},
+  "attack": {"duration": 0.62, "activeStart": 0.14, "activeEnd": 0.32, "repeatInterval": 0.72, "palmRadiusLocal": 28},
+  "cars": {"maxActive": 6, "minSpeed": 35, "maxSpeed": 85, "crushDuration": 0.24, "points": 2, "wreckLifetime": 4},
+  "drones": {"maxActive": 3, "minSpeed": 60, "maxSpeed": 110, "points": 10, "fallDuration": 0.7},
+  "mode": {"sandbox": true, "failOnMiss": false, "celebrateEveryDroneCount": 10},
+  "effects": {"maxParticles": 140, "cameraShakeAmplitude": 2, "cameraShakeDuration": 0.10},
+  "simulation": {"fixedDt": 0.016666666666666666, "maxFrameDt": 0.05, "maxCatchupSteps": 4}
+}

@@ -13,9 +13,27 @@
       <h1>Пригоди Тимофія</h1>
       <p>Мультфільми та ігри</p>
     </header>
+    <nav aria-label="Показати">
+      <a href="#all">Усі</a>
+      <a href="#films">🎬 Мультфільми</a>
+      <a href="#games">🎮 Ігри</a>
+    </nav>
     <ul class="catalog">
 <!-- cards -->
     </ul>
   </main>
+  <script>
+    function filterCatalog() {
+      const kind = ['#games', '#films'].includes(location.hash) ? location.hash : '#all';
+      for (const link of document.querySelectorAll('nav a')) {
+        link.setAttribute('aria-current', String(link.hash === kind));
+      }
+      for (const item of document.querySelectorAll('[data-kind]')) {
+        item.hidden = kind !== '#all' && '#' + item.dataset.kind !== kind;
+      }
+    }
+    addEventListener('hashchange', filterCatalog);
+    filterCatalog();
+  </script>
 </body>
 </html>

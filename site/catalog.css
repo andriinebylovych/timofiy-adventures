@@ -47,7 +47,6 @@ header p { margin: .5rem 0 0; font-size: 1.25rem; color: #d4e6ff; }
 .art {
   display: grid;
   place-items: center;
-  aspect-ratio: 2 / 1;
   border-radius: .85rem;
   background: linear-gradient(145deg, #444388, #88527d);
   font-size: clamp(3.25rem, 8vw, 5.5rem);
@@ -78,3 +77,15 @@ header p { margin: .5rem 0 0; font-size: 1.25rem; color: #d4e6ff; }
 @media (hover: hover) {
   .card:hover .launch { background: #fff0c4; }
 }
+
+nav { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.5rem; }
+nav a {
+  padding: .75rem clamp(.45rem, 2vw, 1.25rem);
+  border-radius: 2rem;
+  background: #20365d;
+  color: inherit;
+  font-weight: 750;
+  text-decoration: none;
+}
+nav a[aria-current="true"] { background: #ffd382; color: #142440; }
+.art { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }

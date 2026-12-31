@@ -26,21 +26,36 @@ if (!stories.length || new Set(stories.map(story => story.id)).size !== stories.
   throw new Error('Каталог має містити історії з унікальними ID');
 }
 
-const cards = stories.map(story => {
-  const { icon = '🎬', theme = '', interactive = false, game = false } = artwork[story.id] ?? {};
-  const title = escapeHtml(story.title);
-  return `        <li>
-          <a class="card ${theme}" href="./films/${story.id}.html">
-            <span class="art" aria-hidden="true">${icon}</span>
-            <span class="card-title">${title}</span>
+const games = fs.readdirSync(path.join(root, 'games'), { withFileTypes: true })
+  .filter(entry => entry.isDirectory())
+  .map(({ name: id }) => {
+    if (!/^[a-z0-9-]+$/.test(id)) throw new Error('Invalid game ID: ' + id);
+    const { title } = JSON.parse(read(`games/${id}/game.json`));
+    if (!title?.trim()) throw new Error('Missing game title: ' + id);
+    return { id, title, href: `./games/${id}/play.html`, cover: `./games/${id}/cover.webp` };
+  })
+  .sort((a, b) => a.title.localeCompare(b.title, 'uk'));
+
+const entries = [
+  { title: 'Втеча від Картун Кета', icon: '🐈‍⬛', href: './cartoon-cat/index.html' },
+  { title: 'Монстр-трак: велика пригода', icon: '🛻', theme: 'city', href: './truck/index.html' },
+  ...games,
+  ...stories.map(({ id, title }) => ({
+    title, href: `./films/${id}.html`, game: false, ...artwork[id]
+  }))
+];
+
+const cards = entries.map(({ title, href, cover, icon = '🎬', theme = '', interactive, game = true }) => {
+  const art = cover ? `<img class="art" src="${cover}" alt="">`
+    : `<span class="art" aria-hidden="true">${icon}</span>`;
+  return `        <li data-kind="${game ? 'games' : 'films'}">
+          <a class="card ${theme}" href="${href}">
+            ${art}
+            <span class="card-title">${escapeHtml(title)}</span>
             <span class="launch">${game ? '▶ Грати' : interactive ? '▶ Дивитися й грати' : '▶ Дивитися'}</span>
           </a>
         </li>`;
 });
-
-cards.unshift('<li><a class="card city" href="./truck/index.html"><span class="art" aria-hidden="true">🛻</span><span class="card-title">Монстр-трак: велика пригода</span><span class="launch">▶ Грати</span></a></li>');
-
-cards.unshift('<li><a class="card" href="./cartoon-cat/index.html"><span class="art" aria-hidden="true">🐈‍⬛</span><span class="card-title">Втеча від Картун Кета</span><span class="launch">▶ Грати</span></a></li>');
 
 const films = stories.map(story => ({
   id: story.id,
@@ -56,6 +71,19 @@ for (const { id, html } of films) {
   fs.writeFileSync(path.join(output, 'films', id + '.html'), html);
 }
 console.log(path.join(output, 'index.html'));
+
+const player = read('site/play.html');
+for (const { id, title } of games) {
+  const source = path.join(root, 'games', id);
+  const destination = path.join(output, 'games', id);
+  for (const file of ['index.html', 'cover.webp']) fs.accessSync(path.join(source, file));
+  fs.cpSync(source, destination, {
+    recursive: true,
+    filter: file => !path.basename(file).startsWith('.') && !/\.(zip|md)$/i.test(file)
+  });
+  fs.writeFileSync(path.join(destination, 'play.html'),
+    player.replaceAll('{{title}}', () => escapeHtml(title)));
+}
 
 // The game has its own installation scope. Inline its scripts for a standalone export.
 const truck = path.join(output, 'truck');

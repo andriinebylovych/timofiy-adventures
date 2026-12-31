@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Космічний друг — гра</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <main>
+    <header class="heading"><span class="logo">✦</span> КОСМІЧНИЙ ДРУГ <span class="tag">МАЛЕНЬКІ ПІЛОТИ · ВЕЛИКІ ПРИГОДИ</span></header>
+    <section class="game" aria-label="Космічна гра">
+      <canvas id="game" width="480" height="720" tabindex="0" aria-label="Ігрове поле. Правий гравець: цифровий блок 4, 6, 8, 2. Плюс запускає міну правого гравця, R — лівого. Гравець 2: Z ліворуч, C праворуч, S вгору, X вниз. Num 3 збільшує правого персонажа, Num кома / Delete зменшує. I збільшує лівого, K зменшує. W збільшує дрони, A зменшує. Постріли автоматичні.">Для гри потрібен браузер із підтримкою Canvas.</canvas>
+      <div id="hud" class="hud" hidden>
+        <div><small>РАХУНОК</small><strong id="score">0</strong></div>
+        <div><small>СПІЛЬНІ ЖИТТЯ</small><strong id="lives" class="hearts">♥ 8 / 8</strong></div>
+        <div><small>РІВЕНЬ</small><strong id="level">01</strong></div>
+        <button id="pause" class="pause" aria-label="Пауза">Ⅱ</button>
+      </div>
+      <div id="overlay" class="overlay">
+        <p id="eyebrow" class="eyebrow">ПРИГОДА СЕРЕД ЗІРОК</p>
+        <h1 id="title">Космічний<br><span>друг</span></h1>
+        <div id="hero" class="hero" aria-hidden="true"></div>
+        <p id="message">Обери команду та вирушай до зірок!</p>
+        <fieldset id="player-choice" class="player-choice"><legend>Скільки пілотів?</legend>
+          <label><input type="radio" name="players" value="1" checked> Один</label>
+          <label><input type="radio" name="players" value="2"> Двоє</label>
+        </fieldset>
+        <fieldset id="character-choice" class="player-choice"><legend>Які персонажі?</legend>
+          <label><input type="radio" name="characters" value="ufo" checked> НЛО</label>
+          <label><input type="radio" name="characters" value="human"> Людські</label>
+        </fieldset>
+        <button id="play" class="play">▶ Грати</button>
+        <p id="tip" class="tip">На планшеті — кнопки під грою.<br>Постріли автоматичні!</p>
+      </div>
+      <div id="announcement" class="announcement" role="status" aria-live="polite"></div>
+      <div class="field-footer"><span id="power">СИЛА: 1.0 · БАЗОВА МІЦНІСТЬ: 4.0</span><span>АВТОВОГОНЬ · 0,4 С</span></div>
+    </section>
+    <section id="touch-controls" class="touch-controls" aria-label="Екранне керування" hidden>
+      <div id="pilot-controls" class="pilot-controls"></div>
+      <div class="size-controls" aria-label="Розміри">
+        <span id="left-size-controls" class="size-group"><span>Лівий</span><button data-resize="KeyK" aria-label="Зменшити лівого персонажа">−</button><button data-resize="KeyI" aria-label="Збільшити лівого персонажа">+</button></span>
+        <span>Правий</span><button data-resize="NumpadDecimal" aria-label="Зменшити правого персонажа">−</button><button data-resize="Numpad3" aria-label="Збільшити правого персонажа">+</button>
+        <span>Дрони</span><button data-resize="KeyA" aria-label="Зменшити дрони">−</button><button data-resize="KeyW" aria-label="Збільшити дрони">+</button>
+      </div>
+      <button id="new-game" class="new-game">Змінити кількість гравців</button>
+    </section>
+    <aside class="controls-guide" aria-labelledby="guide-title">
+      <h2 id="guide-title">Як грати</h2>
+      <p class="guide-auto">✦ Постріли автоматичні — просто рухайся!</p>
+      <section class="guide-player guide-right">
+        <h3>Правий гравець / один гравець</h3>
+        <p>Блакитне НЛО або Скелетик</p>
+        <div class="key-map" aria-label="Цифровий блок: 8 вгору, 4 вліво, 2 вниз, 6 вправо">
+          <span></span><kbd>8 ↑</kbd><span></span><kbd>4 ←</kbd><kbd>2 ↓</kbd><kbd>6 →</kbd>
+        </div>
+        <p>Цифровий блок справа (NumPad)</p>
+        <p><kbd>+</kbd> — запустити свою бомбу</p>
+      </section>
+      <section class="guide-player guide-left">
+        <h3>Лівий гравець</h3>
+        <p>Фіолетове НЛО або Ісус Христос</p>
+        <div class="key-map" aria-label="S вгору, Z вліво, X вниз, C вправо">
+          <span></span><kbd>S ↑</kbd><span></span><kbd>Z ←</kbd><kbd>X ↓</kbd><kbd>C →</kbd>
+        </div>
+        <p><kbd>R</kbd> — запустити свою бомбу</p>
+      </section>
+      <section class="guide-settings">
+        <h3>Зміна розміру</h3>
+        <p><kbd>Num 3</kbd> більше · <kbd>Num , / Del</kbd> менше — правий персонаж</p>
+        <p><kbd>I</kbd> більше · <kbd>K</kbd> менше — лівий персонаж</p>
+        <p><kbd>W</kbd> більше · <kbd>A</kbd> менше — дрони</p>
+        <p class="guide-note">Літери позначено за англійською розкладкою.</p>
+      </section>
+      <section>
+        <h3>Збий зірку — спіймай бонус</h3>
+        <ul class="bonus-list">
+          <li>♥ Сердечко: +1 спільне життя</li>
+          <li>◈ Щит: захист обох на 12 секунд</li>
+          <li>🚀 Ракета: ще один помічник</li>
+          <li>💣 Бомба: запас для запуску</li>
+        </ul>
+        <p class="guide-note">Пауза — кнопка Ⅱ над полем. На планшеті користуйся екранними кнопками руху, бомби та розмірів.</p>
+      </section>
+    </aside>
+  </main>
+</body>
+</html>
